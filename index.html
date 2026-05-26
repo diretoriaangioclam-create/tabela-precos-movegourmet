@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Move Gourmet — Consulta de Preços</title>
+<style>
+  :root {
+    --bg: #0f0f13;
+    --surface: #1a1a22;
+    --surface2: #22222e;
+    --surface3: #2a2a38;
+    --border: #33334a;
+    --accent: #c8a96e;
+    --accent2: #e8c98e;
+    --text: #f0ede8;
+    --text2: #a09890;
+    --text3: #6a6260;
+    --green: #4ade80;
+    --yellow: #fbbf24;
+    --orange: #fb923c;
+    --red: #f87171;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 20px 32px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .logo {
+    width: 44px; height: 44px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; font-weight: 900; color: #1a1206;
+  }
+  header h1 { font-size: 1.3rem; font-weight: 700; color: var(--text); }
+  header p { font-size: 0.8rem; color: var(--text2); margin-top: 2px; }
+
+  /* MAIN LAYOUT */
+  .main { display: flex; height: calc(100vh - 81px); }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: 260px; min-width: 260px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 20px 0;
+    overflow-y: auto;
+  }
+  .sidebar-title {
+    font-size: 0.7rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 1.5px;
+    color: var(--text3); padding: 0 20px 10px;
+  }
+  .client-btn {
+    width: 100%; text-align: left;
+    padding: 12px 20px;
+    background: none; border: none; cursor: pointer;
+    color: var(--text2); font-size: 0.88rem;
+    display: flex; align-items: center; gap: 10px;
+    transition: all 0.15s;
+    position: relative;
+  }
+  .client-btn:hover { background: var(--surface2); color: var(--text); }
+  .client-btn.active {
+    background: var(--surface3);
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .client-btn.active::before {
+    content: '';
+    position: absolute; left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--accent);
+    border-radius: 0 2px 2px 0;
+  }
+  .client-icon { font-size: 1rem; }
+  .client-count {
+    margin-left: auto;
+    background: var(--surface3);
+    color: var(--text3);
+    font-size: 0.7rem; font-weight: 600;
+    padding: 2px 7px; border-radius: 20px;
+  }
+  .client-btn.active .client-count {
+    background: rgba(200,169,110,0.2);
+    color: var(--accent);
+  }
+  .sidebar-divider { height: 1px; background: var(--border); margin: 8px 20px; }
+
+  /* CONTENT */
+  .content {
+    flex: 1; overflow-y: auto;
+    padding: 28px 32px;
+    display: flex; flex-direction: column; gap: 20px;
+  }
+
+  /* SEARCH BAR */
+  .search-wrap {
+    position: relative;
+  }
+  .search-icon {
+    position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+    color: var(--text3); font-size: 1rem;
+  }
+  #searchInput {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text);
+    font-size: 0.95rem;
+    padding: 13px 16px 13px 42px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  #searchInput:focus { border-color: var(--accent); }
+  #searchInput::placeholder { color: var(--text3); }
+
+  /* DISCOUNT TABS — Clube You Move only */
+  .discount-tabs {
+    display: flex; gap: 8px;
+    display: none;
+  }
+  .discount-tabs.visible { display: flex; }
+  .disc-btn {
+    padding: 7px 16px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text2);
+    font-size: 0.82rem; font-weight: 600;
+    cursor: pointer; transition: all 0.15s;
+  }
+  .disc-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .disc-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #1a1206;
+  }
+
+  /* SECTION HEADER */
+  .section-head {
+    display: flex; align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap; gap: 8px;
+  }
+  .section-title {
+    font-size: 1rem; font-weight: 700;
+    color: var(--text);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .section-badge {
+    font-size: 0.72rem; font-weight: 600;
+    background: rgba(200,169,110,0.15);
+    color: var(--accent);
+    padding: 3px 9px; border-radius: 20px;
+  }
+  .result-count {
+    font-size: 0.8rem; color: var(--text3);
+  }
+
+  /* PRODUCT TABLE */
+  .table-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  table { width: 100%; border-collapse: collapse; }
+  thead th {
+    background: var(--surface2);
+    padding: 12px 16px;
+    text-align: left;
+    font-size: 0.72rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 1px;
+    color: var(--text3);
+    border-bottom: 1px solid var(--border);
+  }
+  thead th.right { text-align: right; }
+  tbody tr {
+    border-bottom: 1px solid rgba(51,51,74,0.5);
+    transition: background 0.1s;
+  }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: var(--surface2); }
+  td {
+    padding: 12px 16px;
+    font-size: 0.88rem;
+    color: var(--text);
+  }
+  td.product-name { font-weight: 500; }
+  td.tag { color: var(--text2); font-size: 0.8rem; }
+  td.price {
+    text-align: right;
+    font-weight: 700; font-size: 0.95rem;
+    color: var(--accent2);
+    font-variant-numeric: tabular-nums;
+  }
+  td.price-disc {
+    text-align: right;
+    font-weight: 700; font-size: 0.95rem;
+    font-variant-numeric: tabular-nums;
+  }
+  td.disc-10 { color: var(--green); }
+  td.disc-20 { color: #34d399; }
+  td.disc-30 { color: #2dd4bf; }
+  td.qty { text-align: right; color: var(--text3); font-size: 0.82rem; }
+
+  .highlight { background: rgba(200,169,110,0.2); border-radius: 3px; padding: 0 2px; }
+
+  /* MULTI-TABLE GRID (Clube) */
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  @media (max-width: 1200px) { .grid-3 { grid-template-columns: 1fr; } }
+  .disc-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+  .disc-card-header {
+    padding: 12px 16px;
+    display: flex; align-items: center; gap: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .disc-label {
+    font-size: 0.8rem; font-weight: 700;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; }
+  .dot-10 { background: var(--green); }
+  .dot-20 { background: #34d399; }
+  .dot-30 { background: #2dd4bf; }
+  .disc-pct {
+    margin-left: auto;
+    font-size: 0.75rem; font-weight: 800;
+    padding: 2px 8px; border-radius: 20px;
+  }
+  .bg-10 { background: rgba(74,222,128,0.15); color: var(--green); }
+  .bg-20 { background: rgba(52,211,153,0.15); color: #34d399; }
+  .bg-30 { background: rgba(45,212,191,0.15); color: #2dd4bf; }
+  .disc-card table td.price-disc { color: inherit; }
+  .disc-card.card-10 tbody .price-disc { color: var(--green); }
+  .disc-card.card-20 tbody .price-disc { color: #34d399; }
+  .disc-card.card-30 tbody .price-disc { color: #2dd4bf; }
+
+  /* CATEGORY HEADER inside table */
+  .cat-row td {
+    background: var(--surface3);
+    color: var(--text3);
+    font-size: 0.72rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 1px;
+    padding: 8px 16px;
+  }
+
+  /* EMPTY STATE */
+  .empty {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text3);
+  }
+  .empty-icon { font-size: 2.5rem; margin-bottom: 12px; }
+  .empty h3 { font-size: 1rem; color: var(--text2); margin-bottom: 6px; }
+  .empty p { font-size: 0.85rem; }
+
+  /* QUICK SEARCH RESULT (all clients) */
+  .quick-table thead th:first-child { width: 40%; }
+  .quick-table thead th:nth-child(2) { width: 20%; }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--text3); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">M</div>
+  <div>
+    <h1>Move Gourmet — Tabela de Preços</h1>
+    <p>Consulta rápida por produto e tipo de cliente</p>
+  </div>
+</header>
+
+<div class="main">
+  <!-- SIDEBAR -->
+  <nav class="sidebar">
+    <div class="sidebar-title">Canal de Venda</div>
+    <button class="client-btn active" data-client="todos" onclick="setClient('todos',this)">
+      <span class="client-icon">🔍</span> Busca Geral
+      <span class="client-count" id="cnt-todos">—</span>
+    </button>
+    <div class="sidebar-divider"></div>
+    <button class="client-btn" data-client="avulsa" onclick="setClient('avulsa',this)">
+      <span class="client-icon">🛒</span> Venda Avulsa
+      <span class="client-count" id="cnt-avulsa">—</span>
+    </button>
+    <button class="client-btn" data-client="clube" onclick="setClient('clube',this)">
+      <span class="client-icon">⭐</span> Clube You Move
+      <span class="client-count" id="cnt-clube">—</span>
+    </button>
+    <button class="client-btn" data-client="lojas" onclick="setClient('lojas',this)">
+      <span class="client-icon">🏪</span> Lojas
+      <span class="client-count" id="cnt-lojas">—</span>
+    </button>
+    <button class="client-btn" data-client="foodservice" onclick="setClient('foodservice',this)">
+      <span class="client-icon">🍽️</span> Food Service
+      <span class="client-count" id="cnt-foodservice">—</span>
+    </button>
+    <button class="client-btn" data-client="buffet" onclick="setClient('buffet',this)">
+      <span class="client-icon">🎉</span> Buffet
+      <span class="client-count" id="cnt-buffet">—</span>
+    </button>
+    <button class="client-btn" data-client="bistro" onclick="setClient('bistro',this)">
+      <span class="client-icon">☕</span> Bistrô
+      <span class="client-count" id="cnt-bistro">—</span>
+    </button>
+  </nav>
+
+  <!-- CONTENT -->
+  <div class="content">
+    <div class="search-wrap">
+      <span class="search-icon">🔎</span>
+      <input id="searchInput" type="text" placeholder="Digite o nome do produto..." oninput="render()">
+    </div>
+
+    <!-- Clube discount tabs -->
+    <div class="discount-tabs" id="discountTabs">
+      <button class="disc-btn active" data-disc="all" onclick="setDisc('all',this)">Todos os descontos</button>
+      <button class="disc-btn" data-disc="10" onclick="setDisc('10',this)">
+        <span style="color:var(--green)">●</span> 10% off
+      </button>
+      <button class="disc-btn" data-disc="20" onclick="setDisc('20',this)">
+        <span style="color:#34d399">●</span> 20% off
+      </button>
+      <button class="disc-btn" data-disc="30" onclick="setDisc('30',this)">
+        <span style="color:#2dd4bf">●</span> 30% off
+      </button>
+    </div>
+
+    <div id="results"></div>
+  </div>
+</div>
+
+<script>
+// ─── DATA ────────────────────────────────────────────────────────────────────
+
+const DATA = {
+  avulsa: [
+    // Salgados
+    {cat:'Salgados', nome:'Pão Parmesão Low Carb 570g', preco:75.90},
+    {cat:'Salgados', nome:'Pão Move Frango 340g', preco:74.51},
+    {cat:'Salgados', nome:'Pão Move Fumeiro 340g', preco:72.86},
+    {cat:'Salgados', nome:'Mini Torta de Frango 240g', preco:64.90},
+    {cat:'Salgados', nome:'Mini Quiche de Fumeiro 240g', preco:64.90},
+    {cat:'Salgados', nome:'Mini Quiche 4 Queijos 240g', preco:64.90},
+    {cat:'Salgados', nome:'Coxinha de Frango 312g', preco:61.54},
+    {cat:'Salgados', nome:'Coxinha de Fumeiro 312g', preco:54.83},
+    {cat:'Salgados', nome:'Pão de Queijo Tipo Grana 320g', preco:61.60},
+    {cat:'Salgados', nome:'Crostini de Parmesão 50g', preco:21.89},
+    {cat:'Salgados', nome:'Empada de Frango 71g (c/ 6 unidades)', preco:85.80},
+    {cat:'Salgados', nome:'Empada de Frango 71g', preco:14.30},
+    {cat:'Salgados', nome:'Empada de Bacalhau (c/ 6 unidades)', preco:102.96},
+    {cat:'Salgados', nome:'Pastel de Frango 125g', preco:24.00},
+    {cat:'Salgados', nome:'Pastel de Frango 65g', preco:19.80},
+    {cat:'Salgados', nome:'Pastel de Frango 65g (c/ 6 unidades)', preco:118.80},
+    {cat:'Salgados', nome:'Pastel de Bacalhau 125g', preco:28.00},
+    {cat:'Salgados', nome:'Pastel de Bacalhau 65g (c/ 6 unidades)', preco:155.52},
+    {cat:'Salgados', nome:'Mini Pão Move Fumeiro (c/ 6 unidades)', preco:79.20},
+    {cat:'Salgados', nome:'Mini Pão Move Frango (c/ 6 unidades)', preco:79.20},
+    // Doces
+    {cat:'Doces', nome:'Mini Torta de Chocolate 168g', preco:71.50},
+    {cat:'Doces', nome:'Mini Bolo de Laranja 150g', preco:41.80},
+    {cat:'Doces', nome:'Mini Torta de Doce de Leite 168g', preco:60.61},
+    {cat:'Doces', nome:'Brownie 136g', preco:64.90},
+    {cat:'Doces', nome:'Trufa 22g', preco:15.40},
+    // Kits
+    {cat:'Kits Move Gourmet', nome:'Kit Experimentação', preco:314.60},
+    {cat:'Kits Move Gourmet', nome:'Kit Primeira Mordida', preco:217.67},
+    {cat:'Kits Move Gourmet', nome:'Kit Doce Vida', preco:197.07},
+    {cat:'Kits Move Gourmet', nome:'Kit Sabores', preco:438.90},
+    // Cestas
+    {cat:'Cestas Move Gourmet', nome:'Cesta Movimente', preco:306.90},
+    {cat:'Cestas Move Gourmet', nome:'Cesta Organize', preco:236.50},
+    {cat:'Cestas Move Gourmet', nome:'Cesta Viver Além de Existir', preco:297.44},
+    {cat:'Cestas Move Gourmet', nome:'Cesta Experimente Viver', preco:539.00},
+  ],
+
+  clube: [
+    {cat:'Salgados', nome:'Pão de Queijo Parmesão 570g', preco:75.90},
+    {cat:'Salgados', nome:'Pão Move Frango 170g', preco:37.25},
+    {cat:'Salgados', nome:'Pão Move Fumeiro 170g', preco:36.43},
+    {cat:'Salgados', nome:'Mini Pão Move Frango (c/ 6 uni)', preco:79.20},
+    {cat:'Salgados', nome:'Mini Pão Move Fumeiro (c/ 6 uni)', preco:79.20},
+    {cat:'Salgados', nome:'Mini Torta de Frango 120g', preco:32.45},
+    {cat:'Salgados', nome:'Mini Torta de Bacalhau 120g', preco:37.40},
+    {cat:'Salgados', nome:'Mini Quiche Fumeiro 120g', preco:32.45},
+    {cat:'Salgados', nome:'Mini Quiche 4 Queijos 120g', preco:32.45},
+    {cat:'Salgados', nome:'Coxinha de Frango', preco:61.54},
+    {cat:'Salgados', nome:'Coxinha de Fumeiro', preco:54.83},
+    {cat:'Salgados', nome:'Pão de Queijo Tipo Grana', preco:61.60},
+    {cat:'Salgados', nome:'Empada de Frango 71g', preco:14.30},
+    {cat:'Salgados', nome:'Empada de Bacalhau 76g', preco:17.16},
+    {cat:'Salgados', nome:'Pastel de Bacalhau 125g', preco:28.00},
+    {cat:'Salgados', nome:'Pastel de Frango 125g', preco:24.00},
+    {cat:'Salgados', nome:'Pastel de Frango 65g', preco:19.80},
+    {cat:'Salgados', nome:'Pastel de Bacalhau 65g', preco:25.92},
+    {cat:'Salgados', nome:'Crostini de Parmesão 50g', preco:21.89},
+    {cat:'Salgados', nome:'Pão Fermentação Natural', preco:40.00},
+    // Doces
+    {cat:'Doces', nome:'Mini Torta de Chocolate 84g', preco:35.75},
+    {cat:'Doces', nome:'Mini Bolo de Laranja 75g', preco:20.90},
+    {cat:'Doces', nome:'Mini Torta de Doce de Leite 84g', preco:30.30},
+    {cat:'Doces', nome:'Brownie 136g', preco:64.88},
+    {cat:'Doces', nome:'Bombom de Brownie', preco:31.90},
+    {cat:'Doces', nome:'Bem Casado Red', preco:16.39},
+    {cat:'Doces', nome:'Trufas 22g', preco:15.40},
+    // Kits
+    {cat:'Kits Move Gourmet', nome:'Kit Experimentação', preco:314.60},
+    {cat:'Kits Move Gourmet', nome:'Kit Primeira Mordida', preco:217.67},
+    {cat:'Kits Move Gourmet', nome:'Kit Doce Vida', preco:197.07},
+    {cat:'Kits Move Gourmet', nome:'Kit Sabores', preco:438.90},
+    // Cestas
+    {cat:'Cestas Move Gourmet', nome:'Cesta Movimente', preco:306.90},
+    {cat:'Cestas Move Gourmet', nome:'Cesta Organize', preco:236.50},
+    {cat:'Cestas Move Gourmet', nome:'Cesta Viver Além de Existir', preco:297.44},
+    {cat:'Cestas Move Gourmet', nome:'Cesta Experimente Viver', preco:539.00},
+  ],
+
+  lojas: [
+    {cat:'Caixas', nome:'Pão Parmesão Low Carb 570g', preco:43.99},
+    {cat:'Caixas', nome:'Pão de Queijo Tipo Grana 320g', preco:34.71},
+    {cat:'Caixas', nome:'Pão Move Frango 340g', preco:43.83},
+    {cat:'Caixas', nome:'Pão Move Fumeiro 340g', preco:42.87},
+    {cat:'Caixas', nome:'Coxinha de Frango 312g', preco:36.19},
+    {cat:'Caixas', nome:'Coxinha de Fumeiro 312g', preco:32.26},
+    {cat:'Caixas', nome:'Mini Torta de Chocolate 168g', preco:43.63},
+    {cat:'Caixas', nome:'Mini Torta Doce de Leite 168g', preco:35.62},
+    {cat:'Caixas', nome:'Mini Torta de Frango 240g', preco:39.00},
+    {cat:'Caixas', nome:'Mini Quiche Fumeiro 240g', preco:36.86},
+    {cat:'Caixas', nome:'Mini Quiche 4 Queijos 240g', preco:39.90},
+    {cat:'Caixas', nome:'Mini Bolo de Laranja 150g', preco:28.45},
+    {cat:'Caixas', nome:'Brownie 136g', preco:38.77},
+  ],
+
+  foodservice: [
+    {cat:'Salgados', nome:'Pão Parmesão Low Carb 570g', preco:40.70, qty:1},
+    {cat:'Salgados', nome:'Pão de Queijo Tipo Grana 320g', preco:27.92, qty:16},
+    {cat:'Salgados', nome:'Pão Move Frango 120g', preco:17.67, qty:1},
+    {cat:'Salgados', nome:'Pão Move Mussarela 120g', preco:16.29, qty:1},
+    {cat:'Salgados', nome:'Pão Move Frango 170g', preco:19.90, qty:1},
+    {cat:'Salgados', nome:'Pão Move Fumeiro 170g', preco:19.90, qty:1},
+    {cat:'Salgados', nome:'Mini Torta Salgada de Frango 120g', preco:17.00, qty:1},
+    {cat:'Salgados', nome:'Mini Quiche 4 Queijos 120g', preco:17.00, qty:1},
+    {cat:'Salgados', nome:'Mini Quiche Fumeiro com Banana da Terra 120g', preco:15.64, qty:1},
+    {cat:'Salgados', nome:'Coxinha Frango com Requeijão 40g', preco:31.85, qty:8},
+    {cat:'Salgados', nome:'Coxinha Fumeiro com Requeijão 40g', preco:30.88, qty:8},
+    {cat:'Salgados', nome:'Coxinha de Fumeiro com Requeijão 85g', preco:13.09, qty:1},
+    {cat:'Salgados', nome:'Coxinha de Frango com Requeijão 85g', preco:13.09, qty:1},
+    {cat:'Salgados', nome:'Coxinha de Costela com Requeijão 85g', preco:14.00, qty:1},
+    {cat:'Salgados', nome:'Empada de Bacalhau 76g', preco:11.31, qty:1},
+    {cat:'Salgados', nome:'Empada de Frango 71g', preco:9.42, qty:1},
+    {cat:'Salgados', nome:'Mini Pão Move Frango 60g', preco:12.79, qty:1},
+    {cat:'Salgados', nome:'Mini Pão Move Fumeiro 60g', preco:10.01, qty:1},
+    {cat:'Salgados', nome:'Pastel de Frango 65g', preco:12.95, qty:1},
+    {cat:'Salgados', nome:'Pastel de Frango 125g', preco:14.30, qty:1},
+    {cat:'Salgados', nome:'Pastel de Bacalhau 125g', preco:16.50, qty:1},
+    {cat:'Salgados', nome:'Pastel de Bacalhau 65g', preco:15.55, qty:1},
+    // Doces
+    {cat:'Doces', nome:'Bem Casado Red', preco:13.20, qty:1},
+    {cat:'Doces', nome:'Trufa', preco:8.69, qty:1},
+    {cat:'Doces', nome:'Mini Bolo de Chocolate 84g', preco:16.14, qty:1},
+    {cat:'Doces', nome:'Mini Bolo de Laranja 75g', preco:9.58, qty:1},
+    {cat:'Doces', nome:'Mini Bolo Baunilha com Doce de Leite 84g', preco:14.03, qty:1},
+    {cat:'Doces', nome:'Brownie 34g', preco:9.35, qty:1},
+    {cat:'Doces', nome:'Bombom de Brownie', preco:17.90, qty:1},
+    {cat:'Doces', nome:'Bolo Retangular de Chocolate', preco:19.87, qty:1},
+    {cat:'Doces', nome:'Bolo Retangular de Aipim com Cocada', preco:19.87, qty:1},
+    {cat:'Doces', nome:'Bolo Retangular de Baunilha com Doce de Leite', preco:19.87, qty:1},
+    {cat:'Doces', nome:'Bolo de Laranja com Calda 986g', preco:152.90, qty:1},
+    {cat:'Doces', nome:'Torta Chocolate com Brigadeiro 20cm', preco:240.00, qty:1},
+    {cat:'Doces', nome:'Torta Baunilha com Doce de Leite 20cm', preco:240.00, qty:1},
+  ],
+
+  buffet: [
+    {cat:'Salgados', nome:'Coxinha de Fumeiro 85g', preco:10.00},
+    {cat:'Salgados', nome:'Coxinha de Costela 85g', preco:15.00},
+    {cat:'Salgados', nome:'Coxinha de Frango 85g', preco:10.00},
+    {cat:'Salgados', nome:'Coxinha de Frango 40g', preco:5.00},
+    {cat:'Salgados', nome:'Coxinha de Fumeiro 40g', preco:5.00},
+    {cat:'Salgados', nome:'Crostini de Parmesão 1kg', preco:159.00},
+    {cat:'Salgados', nome:'Pão Parmesão 570g', preco:54.00},
+    {cat:'Salgados', nome:'Torta Redonda de Costela', preco:390.00},
+    {cat:'Salgados', nome:'Torta Redonda de Frango', preco:262.00},
+    {cat:'Salgados', nome:'Quiche 4 Queijos com Damasco', preco:340.00},
+    {cat:'Salgados', nome:'Pastel de Frango 65g', preco:17.00},
+    {cat:'Salgados', nome:'Pastel de Frango 125g', preco:22.00},
+    {cat:'Salgados', nome:'Pastel de Bacalhau 75g', preco:18.00},
+    {cat:'Salgados', nome:'Pastel de Bacalhau 125g', preco:27.00},
+    {cat:'Salgados', nome:'Pastel de Costela 75g', preco:22.00},
+    {cat:'Salgados', nome:'Empada de Frango', preco:13.00},
+    {cat:'Salgados', nome:'Empada de Bacalhau', preco:17.00},
+    {cat:'Salgados', nome:'Pão de Queijo 20g', preco:3.00},
+    {cat:'Salgados', nome:'Torta Retangular de Frango', preco:129.00},
+    {cat:'Salgados', nome:'Torta Retangular de Bacalhau', preco:162.00},
+    {cat:'Salgados', nome:'Sanduíche de Costela', preco:18.90},
+    {cat:'Salgados', nome:'Sanduíche de Frango', preco:15.00},
+    {cat:'Salgados', nome:'Pão Move Frango 170g', preco:26.00},
+    {cat:'Salgados', nome:'Pão Move Fumeiro 170g', preco:26.00},
+    {cat:'Salgados', nome:'Mini Pão Move Frango 60g', preco:12.00},
+    {cat:'Salgados', nome:'Mini Pão Move Fumeiro 60g', preco:12.00},
+    {cat:'Salgados', nome:'Terrine Grana Padano com Alho Poró', preco:295.00},
+    {cat:'Salgados', nome:'Tartar de Salmão 650g', preco:208.53},
+    {cat:'Salgados', nome:'Tartar de Atum 650g', preco:230.00},
+    {cat:'Salgados', nome:'Pão Fermentação Natural', preco:30.00},
+    // Doces
+    {cat:'Doces', nome:'Torta de Chocolate com Brigadeiro 15cm', preco:290.00},
+    {cat:'Doces', nome:'Torta de Chocolate com Brigadeiro 20cm', preco:350.00},
+    {cat:'Doces', nome:'Torta de Nozes 15cm', preco:270.00},
+    {cat:'Doces', nome:'Torta de Nozes 20cm', preco:315.00},
+    {cat:'Doces', nome:'Torta de Pistache 15cm', preco:310.00},
+    {cat:'Doces', nome:'Torta de Pistache 20cm', preco:390.00},
+    {cat:'Doces', nome:'Torta de Chocolate com Doce de Leite 15cm', preco:290.00},
+    {cat:'Doces', nome:'Torta de Chocolate com Doce de Leite 20cm', preco:350.00},
+    {cat:'Doces', nome:'Torta Baunilha com Frutas Vermelhas 15cm', preco:290.00},
+    {cat:'Doces', nome:'Torta Baunilha com Frutas Vermelhas 20cm', preco:350.00},
+    {cat:'Doces', nome:'Double Brownie 1,1kg', preco:290.00},
+    {cat:'Doces', nome:'Bolo de Chocolate sem Calda', preco:157.00},
+    {cat:'Doces', nome:'Bolo Vulcão Chocolate com Calda 1,3kg', preco:233.00},
+    {cat:'Doces', nome:'Bolo de Aipim com Cocada', preco:127.00},
+    {cat:'Doces', nome:'Bolo de Laranja com Calda', preco:153.00},
+    {cat:'Doces', nome:'Bem Casado Berries', preco:4.00},
+    {cat:'Doces', nome:'Bem Casado Red', preco:13.00},
+    {cat:'Doces', nome:'Beijinho', preco:5.00},
+    {cat:'Doces', nome:'Brigadeiro de Copinho 20g', preco:6.00},
+    {cat:'Doces', nome:'Brigadeiro', preco:6.00},
+    {cat:'Doces', nome:'Brigadeiro de Pistache', preco:9.00},
+    {cat:'Doces', nome:'Mini Brownie Recheado com Doce de Leite 40g', preco:12.00},
+    {cat:'Doces', nome:'Brownie Chocolate 70%', preco:11.00},
+    {cat:'Doces', nome:'Trufa Chocolate com Doce de Leite', preco:10.00},
+    {cat:'Doces', nome:'Trufa Chocolate com Brigadeiro', preco:10.00},
+    {cat:'Doces', nome:'Trufa Chocolate Branco com Doce de Leite', preco:10.00},
+    {cat:'Doces', nome:'Trufa Chocolate Branco com Brigadeiro', preco:10.00},
+    {cat:'Doces', nome:'Trufa Branca com Pistache', preco:10.00},
+    {cat:'Doces', nome:'Trufa Branca com Frutas Vermelhas', preco:10.00},
+    {cat:'Doces', nome:'Bombom de Brownie', preco:19.00},
+    {cat:'Doces', nome:'Morango Coberto Choco Preto', preco:11.25},
+    {cat:'Doces', nome:'Morango Coberto Choco Branco', preco:11.25},
+    {cat:'Doces', nome:'Salada de Frutas Bowl', preco:12.50},
+    {cat:'Doces', nome:'Frutas Cortadas Bowl', preco:8.00},
+    {cat:'Doces', nome:'Frutas Cortadas 300ml', preco:16.00},
+    // Bebidas
+    {cat:'Bebidas', nome:'Suco Detox', preco:39.00},
+    {cat:'Bebidas', nome:'Suco de Frutas Vermelhas', preco:59.00},
+    {cat:'Bebidas', nome:'Suco de Morango', preco:30.00},
+    {cat:'Bebidas', nome:'Suco Maracujá com Abacaxi', preco:31.66},
+    {cat:'Bebidas', nome:'Água de Coco', preco:26.00},
+    {cat:'Bebidas', nome:'Suco de Uva', preco:35.00},
+    {cat:'Bebidas', nome:'Café Orgânico 2L', preco:120.00},
+    {cat:'Bebidas', nome:'Kombucha 300ml', preco:17.98},
+  ],
+
+  bistro: [
+    // Porcionados
+    {cat:'Porcionados', nome:'Adoçante Snew Sachê - 1 Caixa (40 uni)', preco:32.67},
+    {cat:'Porcionados', nome:'Café Orgânico Moído Latitude 13 250g', preco:40.00},
+    {cat:'Porcionados', nome:'Calda de Chocolate 40g', preco:2.36},
+    {cat:'Porcionados', nome:'Crostini de Parmesão 50g', preco:12.75},
+    {cat:'Porcionados', nome:'Doce de Leite 40g', preco:3.75},
+    {cat:'Porcionados', nome:'Farofa de Crostini', preco:12.75},
+    {cat:'Porcionados', nome:'Geleia de Frutas Vermelhas 40g', preco:2.94},
+    {cat:'Porcionados', nome:'Mini Coxinha de Fumeiro 160g - 4 unidades (unid.)', preco:3.54},
+    {cat:'Porcionados', nome:'Molho Pesto 150g', preco:14.15},
+    {cat:'Porcionados', nome:'Ovos - Unidade', preco:1.33},
+    {cat:'Porcionados', nome:'Queijo Mussarela Zero Lactose Ralado 30g', preco:1.39},
+    {cat:'Porcionados', nome:'Queijo Parmesão Zero Lactose Ralado 30g', preco:3.30},
+    {cat:'Porcionados', nome:'Queijo Provolone Zero Lactose 30g', preco:2.32},
+    {cat:'Porcionados', nome:'Queijo Tipo Grana Padano 150g', preco:4.40},
+    {cat:'Porcionados', nome:'Tartar de Atum', preco:275.67},
+    {cat:'Porcionados', nome:'Azeite de Oliva Extra Virgem 1 litro', preco:102.33},
+    {cat:'Porcionados', nome:'Manteiga Ghee 120g', preco:16.20},
+    {cat:'Porcionados', nome:'Manteiga Ghee 100g', preco:6.75},
+    {cat:'Porcionados', nome:'Uva Passa Amarela 30g', preco:1.79},
+    {cat:'Porcionados', nome:'Calda de Laranja', preco:50.00},
+    {cat:'Porcionados', nome:'Cocada Bolo Aipim', preco:202.00},
+    {cat:'Porcionados', nome:'Recheio Costela', preco:160.00},
+    // Salgados
+    {cat:'Salgados', nome:'Pão Move Frango Orgânico 170g', preco:21.92},
+    {cat:'Salgados', nome:'Pão Move Fumeiro 170g', preco:21.44},
+    {cat:'Salgados', nome:'Quiche de Fumeiro com Banana da Terra 120g', preco:18.43},
+    {cat:'Salgados', nome:'Quiche 4 Queijos 120g', preco:19.95},
+    {cat:'Salgados', nome:'Coxinha de Costela Bovina 85g', preco:8.47},
+    {cat:'Salgados', nome:'Coxinha de Frango Orgânico 85g', preco:7.80},
+    {cat:'Salgados', nome:'Empada de Frango Orgânico 71g', preco:9.50},
+    {cat:'Salgados', nome:'Pastel de Bacalhau Português 125g', preco:16.00},
+    {cat:'Salgados', nome:'Pastel de Frango Orgânico 125g', preco:14.00},
+    {cat:'Salgados', nome:'Pão de Queijo Tipo Grana Padano 120g (6 uni)', preco:13.02},
+    {cat:'Salgados', nome:'Pão de Fermentação Natural', preco:20.00},
+    {cat:'Salgados', nome:'Pão Parmesão', preco:43.99},
+    {cat:'Salgados', nome:'Sanduíche de Frango', preco:17.50},
+    // Doces
+    {cat:'Doces', nome:'Bombom de Brownie Coberto com Chocolate 70g', preco:14.50},
+    {cat:'Doces', nome:'Bombom Branco com Frutas Vermelhas 22g', preco:9.00},
+    {cat:'Doces', nome:'Bombom Choc. com Pistache', preco:9.00},
+    {cat:'Doces', nome:'Bombom Choc. com Doce de Leite', preco:7.50},
+    {cat:'Doces', nome:'Bombom Chocolate com Brigadeiro 22g', preco:7.50},
+    {cat:'Doces', nome:'Bem Casado Red 65g', preco:10.68},
+    {cat:'Doces', nome:'Beijinho 20g', preco:2.50},
+    // Tortas
+    {cat:'Tortas e Bolos', nome:'Torta de Chocolate com Brigadeiro', preco:168.00},
+    {cat:'Tortas e Bolos', nome:'Torta de Chocolate com Doce de Leite', preco:156.00},
+    {cat:'Tortas e Bolos', nome:'Torta de Baunilha com Doce de Leite e Frutas Vermelhas', preco:282.00},
+    {cat:'Tortas e Bolos', nome:'Bolo de Laranja com Calda', preco:113.00},
+    {cat:'Tortas e Bolos', nome:'Bolo de Aipim com Cocada', preco:99.00},
+    {cat:'Tortas e Bolos', nome:'Torta de Frango Orgânico', preco:175.50},
+    {cat:'Tortas e Bolos', nome:'Torta de Costela Bovina', preco:141.75},
+    // Bebidas
+    {cat:'Bebidas', nome:'Suco Detox - Litro', preco:31.66},
+    {cat:'Bebidas', nome:'Suco Morango - Litro', preco:30.00},
+    {cat:'Bebidas', nome:'Suco de Maracujá com Abacaxi - Litro', preco:31.66},
+    {cat:'Bebidas', nome:'Leite de Amêndoas - Litro', preco:17.48},
+    {cat:'Bebidas', nome:'Leite Integral Zero Lactose - Litro', preco:12.14},
+    {cat:'Bebidas', nome:'Kombucha de Morango com Limão - Lata 296ml', preco:9.05},
+    {cat:'Bebidas', nome:'Kombucha de Pitaya com Maracujá - Lata 296ml', preco:9.05},
+    {cat:'Bebidas', nome:'Kombucha Abacaxi com Hortelã - Lata 296ml', preco:9.05},
+    {cat:'Bebidas', nome:'Kombucha Tangerina com Hibisco - Lata 296ml', preco:9.05},
+    // Refeição
+    {cat:'Refeições', nome:'Lasanha 4 Queijos', preco:39.50},
+    {cat:'Refeições', nome:'Lasanha de Costela', preco:39.50},
+    {cat:'Refeições', nome:'Nhoque 166g', preco:17.25},
+    {cat:'Refeições', nome:'Polpetone 200g - 2 unidades', preco:17.25},
+  ],
+};
+
+const CLIENT_META = {
+  todos:       {label:'Busca Geral',      icon:'🔍'},
+  avulsa:      {label:'Venda Avulsa',     icon:'🛒'},
+  clube:       {label:'Clube You Move',   icon:'⭐'},
+  lojas:       {label:'Lojas',            icon:'🏪'},
+  foodservice: {label:'Food Service',     icon:'🍽️'},
+  buffet:      {label:'Buffet',           icon:'🎉'},
+  bistro:      {label:'Bistrô',           icon:'☕'},
+};
+
+// ─── STATE ───────────────────────────────────────────────────────────────────
+
+let currentClient = 'todos';
+let currentDisc   = 'all';
+
+function fmt(v) {
+  return 'R$ ' + v.toFixed(2).replace('.', ',');
+}
+
+function disc(v, pct) {
+  return v * (1 - pct / 100);
+}
+
+function highlight(text, q) {
+  if (!q) return text;
+  const rx = new RegExp(`(${q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
+  return text.replace(rx, '<span class="highlight">$1</span>');
+}
+
+function filterItems(items, q) {
+  if (!q) return items;
+  const lq = q.toLowerCase();
+  return items.filter(i => i.nome.toLowerCase().includes(lq) || i.cat.toLowerCase().includes(lq));
+}
+
+// ─── SETTERS ─────────────────────────────────────────────────────────────────
+
+function setClient(c, el) {
+  currentClient = c;
+  document.querySelectorAll('.client-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  const tabs = document.getElementById('discountTabs');
+  if (c === 'clube') tabs.classList.add('visible');
+  else tabs.classList.remove('visible');
+  render();
+}
+
+function setDisc(d, el) {
+  currentDisc = d;
+  document.querySelectorAll('.disc-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  render();
+}
+
+// ─── RENDER HELPERS ──────────────────────────────────────────────────────────
+
+function buildRows(items, q, showQty) {
+  let html = '';
+  let lastCat = null;
+  items.forEach(item => {
+    if (item.cat !== lastCat) {
+      html += `<tr class="cat-row"><td colspan="${showQty ? 3 : 2}">${item.cat}</td></tr>`;
+      lastCat = item.cat;
+    }
+    html += `<tr>
+      <td class="product-name">${highlight(item.nome, q)}</td>
+      <td class="price">${fmt(item.preco)}</td>
+      ${showQty ? `<td class="qty">${item.qty ?? 1}</td>` : ''}
+    </tr>`;
+  });
+  return html;
+}
+
+function buildDiscRows(items, q, pct) {
+  let html = '';
+  let lastCat = null;
+  items.forEach(item => {
+    if (item.cat !== lastCat) {
+      html += `<tr class="cat-row"><td colspan="2">${item.cat}</td></tr>`;
+      lastCat = item.cat;
+    }
+    html += `<tr>
+      <td class="product-name">${highlight(item.nome, q)}</td>
+      <td class="price-disc">${fmt(disc(item.preco, pct))}</td>
+    </tr>`;
+  });
+  return html;
+}
+
+// ─── MAIN RENDER ─────────────────────────────────────────────────────────────
+
+function render() {
+  const q = document.getElementById('searchInput').value.trim();
+  const container = document.getElementById('results');
+
+  // Update counts
+  Object.keys(DATA).forEach(k => {
+    const el = document.getElementById('cnt-' + k);
+    if (el) el.textContent = filterItems(DATA[k], q).length;
+  });
+  // todos count
+  const totalCnt = document.getElementById('cnt-todos');
+  if (totalCnt) {
+    const all = Object.values(DATA).flatMap(arr => arr);
+    totalCnt.textContent = filterItems(all, q).length;
+  }
+
+  // ── BUSCA GERAL ──
+  if (currentClient === 'todos') {
+    if (!q) {
+      container.innerHTML = `<div class="empty">
+        <div class="empty-icon">🔎</div>
+        <h3>Digite um produto para buscar</h3>
+        <p>A busca geral mostra o preço em todos os canais de venda</p>
+      </div>`;
+      return;
+    }
+
+    // Collect matches across all clients
+    const clientKeys = ['avulsa','clube','lojas','foodservice','buffet','bistro'];
+    const productMap = {}; // nome -> {clients: {key: preco}}
+
+    clientKeys.forEach(k => {
+      filterItems(DATA[k], q).forEach(item => {
+        const key = item.nome.toLowerCase();
+        if (!productMap[key]) productMap[key] = {nome: item.nome, clients: {}};
+        productMap[key].clients[k] = item.preco;
+      });
+    });
+
+    const entries = Object.values(productMap);
+    if (!entries.length) {
+      container.innerHTML = `<div class="empty">
+        <div class="empty-icon">😕</div>
+        <h3>Nenhum produto encontrado</h3>
+        <p>Tente outro termo de busca</p>
+      </div>`;
+      return;
+    }
+
+    let rows = '';
+    entries.forEach(e => {
+      rows += `<tr>
+        <td class="product-name">${highlight(e.nome, q)}</td>
+        ${['avulsa','clube','lojas','foodservice','buffet','bistro'].map(k =>
+          e.clients[k] != null
+            ? `<td class="price">${fmt(e.clients[k])}</td>`
+            : `<td style="text-align:right;color:var(--text3)">—</td>`
+        ).join('')}
+      </tr>`;
+    });
+
+    container.innerHTML = `
+      <div class="section-head">
+        <div class="section-title">Resultado da busca <span class="section-badge">${entries.length} produto(s)</span></div>
+        <div class="result-count">Busca: "${q}"</div>
+      </div>
+      <div class="table-wrap">
+        <table class="quick-table">
+          <thead>
+            <tr>
+              <th>Produto</th>
+              <th class="right">Avulsa</th>
+              <th class="right">Clube</th>
+              <th class="right">Lojas</th>
+              <th class="right">Food Svc.</th>
+              <th class="right">Buffet</th>
+              <th class="right">Bistrô</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>`;
+    return;
+  }
+
+  // ── CLUBE YOU MOVE ──
+  if (currentClient === 'clube') {
+    const items = filterItems(DATA.clube, q);
+    if (!items.length) {
+      container.innerHTML = emptyHtml(q);
+      return;
+    }
+
+    // Single discount view
+    if (currentDisc !== 'all') {
+      const pct = parseInt(currentDisc);
+      const colorClass = `disc-${pct}`;
+      let rows = '';
+      let lastCat = null;
+      items.forEach(item => {
+        if (item.cat !== lastCat) {
+          rows += `<tr class="cat-row"><td colspan="3">${item.cat}</td></tr>`;
+          lastCat = item.cat;
+        }
+        rows += `<tr>
+          <td class="product-name">${highlight(item.nome, q)}</td>
+          <td class="price">${fmt(item.preco)}</td>
+          <td class="price-disc ${colorClass}">${fmt(disc(item.preco, pct))}</td>
+        </tr>`;
+      });
+
+      container.innerHTML = `
+        <div class="section-head">
+          <div class="section-title">⭐ Clube You Move <span class="section-badge">${pct}% de desconto</span></div>
+          <div class="result-count">${items.length} produto(s)</div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Produto</th>
+                <th class="right">Preço Tabela</th>
+                <th class="right">Com ${pct}% off</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>`;
+      return;
+    }
+
+    // All 3 discount tables side-by-side
+    const discounts = [
+      {pct:10, cls:'card-10', dotCls:'dot-10', bgCls:'bg-10', label:'10% de desconto'},
+      {pct:20, cls:'card-20', dotCls:'dot-20', bgCls:'bg-20', label:'20% de desconto'},
+      {pct:30, cls:'card-30', dotCls:'dot-30', bgCls:'bg-30', label:'30% de desconto'},
+    ];
+
+    const cards = discounts.map(d => `
+      <div class="disc-card ${d.cls}">
+        <div class="disc-card-header">
+          <div class="disc-label">
+            <span class="dot ${d.dotCls}"></span>
+            ${d.label}
+          </div>
+          <span class="disc-pct ${d.bgCls}">−${d.pct}%</span>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Produto</th>
+              <th class="right">Preço</th>
+            </tr>
+          </thead>
+          <tbody>${buildDiscRows(items, q, d.pct)}</tbody>
+        </table>
+      </div>`).join('');
+
+    container.innerHTML = `
+      <div class="section-head">
+        <div class="section-title">⭐ Clube You Move <span class="section-badge">${items.length} produto(s)</span></div>
+        <div class="result-count">Tabelas de desconto</div>
+      </div>
+      <div class="grid-3">${cards}</div>`;
+    return;
+  }
+
+  // ── DEMAIS CANAIS ──
+  const items = filterItems(DATA[currentClient], q);
+  const meta  = CLIENT_META[currentClient];
+  const showQty = currentClient === 'foodservice';
+
+  if (!items.length) {
+    container.innerHTML = emptyHtml(q);
+    return;
+  }
+
+  container.innerHTML = `
+    <div class="section-head">
+      <div class="section-title">${meta.icon} ${meta.label} <span class="section-badge">${items.length} produto(s)</span></div>
+      ${q ? `<div class="result-count">Busca: "${q}"</div>` : ''}
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Produto</th>
+            <th class="right">Preço</th>
+            ${showQty ? '<th class="right">Qtd. min.</th>' : ''}
+          </tr>
+        </thead>
+        <tbody>${buildRows(items, q, showQty)}</tbody>
+      </table>
+    </div>`;
+}
+
+function emptyHtml(q) {
+  return `<div class="empty">
+    <div class="empty-icon">😕</div>
+    <h3>Nenhum produto encontrado</h3>
+    <p>${q ? `Sem resultados para "${q}"` : 'Sem produtos cadastrados'}</p>
+  </div>`;
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+
+render();
+</script>
+</body>
+</html>
