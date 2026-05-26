@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Move Gourmet — Consulta de Preços</title>
+<title>Move Gourmet — Tabela de Preços</title>
 <style>
   :root {
     --bg: #0f0f13;
@@ -31,274 +31,468 @@
     min-height: 100vh;
   }
 
-  /* HEADER */
+  /* ── HEADER ── */
   header {
     background: var(--surface);
     border-bottom: 1px solid var(--border);
-    padding: 20px 32px;
+    padding: 0 32px;
     display: flex;
     align-items: center;
-    gap: 16px;
+    gap: 0;
+    height: 64px;
   }
   .logo {
-    width: 44px; height: 44px;
+    width: 38px; height: 38px;
     background: linear-gradient(135deg, var(--accent), var(--accent2));
-    border-radius: 10px;
+    border-radius: 9px;
     display: flex; align-items: center; justify-content: center;
-    font-size: 20px; font-weight: 900; color: #1a1206;
+    font-size: 18px; font-weight: 900; color: #1a1206;
+    margin-right: 14px;
+    flex-shrink: 0;
   }
-  header h1 { font-size: 1.3rem; font-weight: 700; color: var(--text); }
-  header p { font-size: 0.8rem; color: var(--text2); margin-top: 2px; }
+  .header-title { font-size: 1.1rem; font-weight: 700; color: var(--text); }
+  .header-sub { font-size: 0.75rem; color: var(--text2); }
 
-  /* MAIN LAYOUT */
-  .main { display: flex; height: calc(100vh - 81px); }
+  /* ── TOP TABS ── */
+  .top-tabs {
+    display: flex;
+    gap: 4px;
+    margin-left: auto;
+  }
+  .top-tab {
+    padding: 8px 20px;
+    border-radius: var(--radius-sm);
+    border: 1px solid transparent;
+    background: none;
+    color: var(--text2);
+    font-size: 0.85rem; font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex; align-items: center; gap: 7px;
+  }
+  .top-tab:hover { background: var(--surface2); color: var(--text); }
+  .top-tab.active {
+    background: rgba(200,169,110,0.12);
+    border-color: rgba(200,169,110,0.3);
+    color: var(--accent);
+  }
 
-  /* SIDEBAR */
+  /* ── MAIN LAYOUT ── */
+  .page { display: none; height: calc(100vh - 64px); }
+  .page.active { display: flex; }
+
+  /* ── SIDEBAR ── */
   .sidebar {
-    width: 260px; min-width: 260px;
+    width: 240px; min-width: 240px;
     background: var(--surface);
     border-right: 1px solid var(--border);
-    padding: 20px 0;
+    padding: 18px 0;
     overflow-y: auto;
   }
   .sidebar-title {
-    font-size: 0.7rem; font-weight: 700;
+    font-size: 0.68rem; font-weight: 700;
     text-transform: uppercase; letter-spacing: 1.5px;
-    color: var(--text3); padding: 0 20px 10px;
+    color: var(--text3); padding: 0 18px 8px;
   }
   .client-btn {
     width: 100%; text-align: left;
-    padding: 12px 20px;
+    padding: 11px 18px;
     background: none; border: none; cursor: pointer;
-    color: var(--text2); font-size: 0.88rem;
-    display: flex; align-items: center; gap: 10px;
+    color: var(--text2); font-size: 0.85rem;
+    display: flex; align-items: center; gap: 9px;
     transition: all 0.15s;
     position: relative;
   }
   .client-btn:hover { background: var(--surface2); color: var(--text); }
   .client-btn.active {
     background: var(--surface3);
-    color: var(--accent);
-    font-weight: 600;
+    color: var(--accent); font-weight: 600;
   }
   .client-btn.active::before {
     content: '';
     position: absolute; left: 0; top: 0; bottom: 0;
-    width: 3px;
-    background: var(--accent);
+    width: 3px; background: var(--accent);
     border-radius: 0 2px 2px 0;
   }
-  .client-icon { font-size: 1rem; }
+  .client-icon { font-size: 0.95rem; }
   .client-count {
     margin-left: auto;
-    background: var(--surface3);
-    color: var(--text3);
-    font-size: 0.7rem; font-weight: 600;
-    padding: 2px 7px; border-radius: 20px;
+    background: var(--surface3); color: var(--text3);
+    font-size: 0.68rem; font-weight: 600;
+    padding: 2px 6px; border-radius: 20px;
   }
   .client-btn.active .client-count {
-    background: rgba(200,169,110,0.2);
-    color: var(--accent);
+    background: rgba(200,169,110,0.2); color: var(--accent);
   }
-  .sidebar-divider { height: 1px; background: var(--border); margin: 8px 20px; }
+  .sidebar-divider { height: 1px; background: var(--border); margin: 6px 18px; }
 
-  /* CONTENT */
+  /* ── CONTENT ── */
   .content {
     flex: 1; overflow-y: auto;
-    padding: 28px 32px;
-    display: flex; flex-direction: column; gap: 20px;
+    padding: 24px 28px;
+    display: flex; flex-direction: column; gap: 16px;
   }
 
-  /* SEARCH BAR */
-  .search-wrap {
-    position: relative;
-  }
+  /* ── SEARCH BAR ── */
+  .search-wrap { position: relative; }
   .search-icon {
-    position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
-    color: var(--text3); font-size: 1rem;
+    position: absolute; left: 13px; top: 50%; transform: translateY(-50%);
+    color: var(--text3); font-size: 0.95rem; pointer-events: none;
   }
   #searchInput {
     width: 100%;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    color: var(--text);
-    font-size: 0.95rem;
-    padding: 13px 16px 13px 42px;
-    outline: none;
-    transition: border-color 0.2s;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); color: var(--text);
+    font-size: 0.92rem; padding: 12px 16px 12px 40px;
+    outline: none; transition: border-color 0.2s;
   }
   #searchInput:focus { border-color: var(--accent); }
   #searchInput::placeholder { color: var(--text3); }
 
-  /* DISCOUNT TABS — Clube You Move only */
-  .discount-tabs {
-    display: flex; gap: 8px;
-    display: none;
-  }
+  /* ── DISCOUNT TABS ── */
+  .discount-tabs { display: none; gap: 8px; flex-wrap: wrap; }
   .discount-tabs.visible { display: flex; }
   .disc-btn {
-    padding: 7px 16px;
-    border-radius: var(--radius-sm);
-    border: 1px solid var(--border);
-    background: var(--surface);
-    color: var(--text2);
-    font-size: 0.82rem; font-weight: 600;
+    padding: 6px 14px; border-radius: var(--radius-sm);
+    border: 1px solid var(--border); background: var(--surface);
+    color: var(--text2); font-size: 0.8rem; font-weight: 600;
     cursor: pointer; transition: all 0.15s;
   }
   .disc-btn:hover { border-color: var(--accent); color: var(--accent); }
-  .disc-btn.active {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: #1a1206;
-  }
+  .disc-btn.active { background: var(--accent); border-color: var(--accent); color: #1a1206; }
 
-  /* SECTION HEADER */
+  /* ── SECTION HEADER ── */
   .section-head {
     display: flex; align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap; gap: 8px;
+    justify-content: space-between; flex-wrap: wrap; gap: 8px;
   }
   .section-title {
-    font-size: 1rem; font-weight: 700;
-    color: var(--text);
+    font-size: 0.97rem; font-weight: 700; color: var(--text);
     display: flex; align-items: center; gap: 8px;
   }
   .section-badge {
-    font-size: 0.72rem; font-weight: 600;
-    background: rgba(200,169,110,0.15);
-    color: var(--accent);
-    padding: 3px 9px; border-radius: 20px;
+    font-size: 0.7rem; font-weight: 600;
+    background: rgba(200,169,110,0.15); color: var(--accent);
+    padding: 2px 8px; border-radius: 20px;
   }
-  .result-count {
-    font-size: 0.8rem; color: var(--text3);
-  }
+  .result-count { font-size: 0.78rem; color: var(--text3); }
 
-  /* PRODUCT TABLE */
+  /* ── TABLES ── */
   .table-wrap {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    overflow: hidden;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); overflow: hidden;
   }
   table { width: 100%; border-collapse: collapse; }
   thead th {
-    background: var(--surface2);
-    padding: 12px 16px;
-    text-align: left;
-    font-size: 0.72rem; font-weight: 700;
+    background: var(--surface2); padding: 10px 14px;
+    text-align: left; font-size: 0.68rem; font-weight: 700;
     text-transform: uppercase; letter-spacing: 1px;
-    color: var(--text3);
-    border-bottom: 1px solid var(--border);
+    color: var(--text3); border-bottom: 1px solid var(--border);
   }
   thead th.right { text-align: right; }
-  tbody tr {
-    border-bottom: 1px solid rgba(51,51,74,0.5);
-    transition: background 0.1s;
-  }
+  thead th.center { text-align: center; }
+  tbody tr { border-bottom: 1px solid rgba(51,51,74,0.5); transition: background 0.1s; }
   tbody tr:last-child { border-bottom: none; }
   tbody tr:hover { background: var(--surface2); }
-  td {
-    padding: 12px 16px;
-    font-size: 0.88rem;
-    color: var(--text);
-  }
+  td { padding: 10px 14px; font-size: 0.86rem; color: var(--text); }
   td.product-name { font-weight: 500; }
-  td.tag { color: var(--text2); font-size: 0.8rem; }
   td.price {
-    text-align: right;
-    font-weight: 700; font-size: 0.95rem;
-    color: var(--accent2);
-    font-variant-numeric: tabular-nums;
+    text-align: right; font-weight: 700; font-size: 0.92rem;
+    color: var(--accent2); font-variant-numeric: tabular-nums;
   }
-  td.price-disc {
-    text-align: right;
-    font-weight: 700; font-size: 0.95rem;
-    font-variant-numeric: tabular-nums;
-  }
+  td.price-disc { text-align: right; font-weight: 700; font-size: 0.92rem; font-variant-numeric: tabular-nums; }
   td.disc-10 { color: var(--green); }
   td.disc-20 { color: #34d399; }
   td.disc-30 { color: #2dd4bf; }
-  td.qty { text-align: right; color: var(--text3); font-size: 0.82rem; }
-
+  td.qty { text-align: right; color: var(--text3); font-size: 0.8rem; }
+  .cat-row td {
+    background: var(--surface3); color: var(--text3);
+    font-size: 0.68rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 1px; padding: 7px 14px;
+  }
   .highlight { background: rgba(200,169,110,0.2); border-radius: 3px; padding: 0 2px; }
 
-  /* MULTI-TABLE GRID (Clube) */
-  .grid-3 {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 16px;
-  }
-  @media (max-width: 1200px) { .grid-3 { grid-template-columns: 1fr; } }
+  /* ── MULTI GRID ── */
+  .grid-3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 14px; }
+  @media (max-width: 1100px) { .grid-3 { grid-template-columns: 1fr; } }
   .disc-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
-  .disc-card-header {
-    padding: 12px 16px;
-    display: flex; align-items: center; gap: 8px;
-    border-bottom: 1px solid var(--border);
-  }
-  .disc-label {
-    font-size: 0.8rem; font-weight: 700;
-    display: flex; align-items: center; gap: 6px;
-  }
-  .dot { width: 8px; height: 8px; border-radius: 50%; }
+  .disc-card-header { padding: 10px 14px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--border); }
+  .disc-label { font-size: 0.78rem; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; }
   .dot-10 { background: var(--green); }
   .dot-20 { background: #34d399; }
   .dot-30 { background: #2dd4bf; }
-  .disc-pct {
-    margin-left: auto;
-    font-size: 0.75rem; font-weight: 800;
-    padding: 2px 8px; border-radius: 20px;
-  }
+  .disc-pct { margin-left: auto; font-size: 0.72rem; font-weight: 800; padding: 2px 7px; border-radius: 20px; }
   .bg-10 { background: rgba(74,222,128,0.15); color: var(--green); }
   .bg-20 { background: rgba(52,211,153,0.15); color: #34d399; }
   .bg-30 { background: rgba(45,212,191,0.15); color: #2dd4bf; }
-  .disc-card table td.price-disc { color: inherit; }
   .disc-card.card-10 tbody .price-disc { color: var(--green); }
   .disc-card.card-20 tbody .price-disc { color: #34d399; }
   .disc-card.card-30 tbody .price-disc { color: #2dd4bf; }
 
-  /* CATEGORY HEADER inside table */
-  .cat-row td {
-    background: var(--surface3);
-    color: var(--text3);
-    font-size: 0.72rem; font-weight: 700;
-    text-transform: uppercase; letter-spacing: 1px;
-    padding: 8px 16px;
+  /* ── EMPTY STATE ── */
+  .empty { text-align: center; padding: 50px 20px; color: var(--text3); }
+  .empty-icon { font-size: 2.2rem; margin-bottom: 10px; }
+  .empty h3 { font-size: 0.97rem; color: var(--text2); margin-bottom: 5px; }
+  .empty p { font-size: 0.82rem; }
+
+  /* ────────────────────────────────────────────
+     ORÇAMENTO PAGE
+  ──────────────────────────────────────────── */
+  .orcamento-layout {
+    display: flex; gap: 0;
+    height: 100%; width: 100%;
   }
 
-  /* EMPTY STATE */
-  .empty {
-    text-align: center;
-    padding: 60px 20px;
-    color: var(--text3);
+  /* LEFT PANEL — adicionar itens */
+  .orc-left {
+    width: 420px; min-width: 380px;
+    border-right: 1px solid var(--border);
+    display: flex; flex-direction: column;
+    background: var(--surface);
+    overflow: hidden;
   }
-  .empty-icon { font-size: 2.5rem; margin-bottom: 12px; }
-  .empty h3 { font-size: 1rem; color: var(--text2); margin-bottom: 6px; }
-  .empty p { font-size: 0.85rem; }
+  .orc-panel-header {
+    padding: 18px 20px 14px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .orc-panel-title { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1.2px; color: var(--text3); margin-bottom: 12px; }
 
-  /* QUICK SEARCH RESULT (all clients) */
-  .quick-table thead th:first-child { width: 40%; }
-  .quick-table thead th:nth-child(2) { width: 20%; }
+  .orc-fields { display: flex; flex-direction: column; gap: 10px; }
+  .field-row { display: flex; gap: 10px; }
+  .field-group { display: flex; flex-direction: column; gap: 5px; flex: 1; }
+  .field-label { font-size: 0.72rem; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: 0.8px; }
+  .field-input, .field-select {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); color: var(--text);
+    font-size: 0.88rem; padding: 9px 12px;
+    outline: none; width: 100%; transition: border-color 0.2s;
+    font-family: inherit;
+  }
+  .field-input:focus, .field-select:focus { border-color: var(--accent); }
+  .field-input::placeholder { color: var(--text3); }
+  .field-select option { background: var(--surface2); }
+
+  /* Product search inside orcamento */
+  .orc-search-wrap { position: relative; padding: 14px 20px; flex-shrink: 0; border-bottom: 1px solid var(--border); }
+  .orc-search-wrap .search-icon { left: 33px; }
+  .orc-prod-search {
+    width: 100%; background: var(--surface2);
+    border: 1px solid var(--border); border-radius: var(--radius-sm);
+    color: var(--text); font-size: 0.88rem;
+    padding: 9px 12px 9px 36px;
+    outline: none; transition: border-color 0.2s;
+  }
+  .orc-prod-search:focus { border-color: var(--accent); }
+  .orc-prod-search::placeholder { color: var(--text3); }
+
+  /* Product list */
+  .orc-prod-list { flex: 1; overflow-y: auto; }
+  .prod-item {
+    display: flex; align-items: center;
+    padding: 10px 20px; gap: 10px;
+    border-bottom: 1px solid rgba(51,51,74,0.4);
+    transition: background 0.1s; cursor: default;
+  }
+  .prod-item:hover { background: var(--surface2); }
+  .prod-item-info { flex: 1; min-width: 0; }
+  .prod-item-name { font-size: 0.84rem; font-weight: 500; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .prod-item-cat { font-size: 0.72rem; color: var(--text3); margin-top: 1px; }
+  .prod-item-price { font-size: 0.88rem; font-weight: 700; color: var(--accent2); white-space: nowrap; flex-shrink: 0; }
+  .btn-add {
+    width: 30px; height: 30px;
+    background: rgba(200,169,110,0.15); border: 1px solid rgba(200,169,110,0.3);
+    border-radius: 8px; color: var(--accent);
+    font-size: 1.1rem; font-weight: 700;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s; flex-shrink: 0;
+  }
+  .btn-add:hover { background: var(--accent); color: #1a1206; }
+
+  /* Qty input inline */
+  .qty-control { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .qty-in {
+    width: 48px; text-align: center;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 6px; color: var(--text); font-size: 0.85rem;
+    padding: 4px 6px; outline: none;
+  }
+  .qty-in:focus { border-color: var(--accent); }
+
+  /* RIGHT PANEL — orçamento */
+  .orc-right {
+    flex: 1; display: flex; flex-direction: column; overflow: hidden;
+    background: var(--bg);
+  }
+  .orc-right-header {
+    padding: 18px 24px 14px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 12px;
+    flex-shrink: 0; background: var(--surface);
+  }
+  .orc-right-title { font-size: 1rem; font-weight: 700; color: var(--text); flex: 1; }
+  .orc-right-sub { font-size: 0.78rem; color: var(--text2); }
+
+  .orc-items-wrap { flex: 1; overflow-y: auto; padding: 16px 24px; }
+
+  /* Itens do orçamento */
+  .orc-empty { text-align: center; padding: 60px 20px; color: var(--text3); }
+  .orc-empty-icon { font-size: 2rem; margin-bottom: 10px; }
+
+  .orc-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    margin-bottom: 8px;
+    transition: background 0.1s;
+  }
+  .orc-item:hover { background: var(--surface2); }
+  .orc-item-idx {
+    width: 24px; height: 24px;
+    background: var(--surface3); border-radius: 6px;
+    font-size: 0.7rem; font-weight: 700; color: var(--text3);
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .orc-item-info { flex: 1; min-width: 0; }
+  .orc-item-name { font-size: 0.88rem; font-weight: 600; color: var(--text); }
+  .orc-item-unit { font-size: 0.75rem; color: var(--text3); margin-top: 2px; }
+  .orc-item-qty-ctrl { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .qty-btn {
+    width: 26px; height: 26px; border-radius: 6px;
+    border: 1px solid var(--border); background: var(--surface2);
+    color: var(--text2); font-size: 1rem; font-weight: 700;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    transition: all 0.1s;
+  }
+  .qty-btn:hover { background: var(--surface3); color: var(--text); border-color: var(--accent); }
+  .orc-item-qty {
+    width: 40px; text-align: center;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 6px; color: var(--text); font-size: 0.88rem; font-weight: 700;
+    padding: 3px 4px; outline: none;
+  }
+  .orc-item-qty:focus { border-color: var(--accent); }
+  .orc-item-subtotal {
+    font-size: 0.92rem; font-weight: 700; color: var(--accent2);
+    min-width: 90px; text-align: right; flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
+  }
+  .orc-item-del {
+    width: 28px; height: 28px;
+    background: rgba(248,113,113,0.1); border: 1px solid rgba(248,113,113,0.2);
+    border-radius: 7px; color: var(--red); font-size: 0.9rem;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s; flex-shrink: 0;
+  }
+  .orc-item-del:hover { background: var(--red); color: #fff; }
+
+  /* TOTALS + ACTIONS */
+  .orc-footer {
+    padding: 16px 24px;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+    flex-shrink: 0;
+  }
+  .orc-totals {
+    display: flex; gap: 24px;
+    margin-bottom: 14px; flex-wrap: wrap;
+  }
+  .orc-total-item { display: flex; flex-direction: column; gap: 3px; }
+  .orc-total-label { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text3); }
+  .orc-total-value { font-size: 1.15rem; font-weight: 800; color: var(--accent2); font-variant-numeric: tabular-nums; }
+  .orc-total-value.big { font-size: 1.4rem; color: var(--accent); }
+
+  .orc-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  .btn-whatsapp {
+    flex: 1; padding: 12px 20px;
+    background: #25d366; border: none; border-radius: var(--radius-sm);
+    color: #fff; font-size: 0.9rem; font-weight: 700;
+    cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+    transition: all 0.15s; text-decoration: none;
+    min-width: 200px;
+  }
+  .btn-whatsapp:hover { background: #1db954; transform: translateY(-1px); box-shadow: 0 4px 16px rgba(37,211,102,0.3); }
+  .btn-whatsapp:active { transform: none; }
+  .btn-clear {
+    padding: 12px 18px;
+    background: rgba(248,113,113,0.1); border: 1px solid rgba(248,113,113,0.2);
+    border-radius: var(--radius-sm); color: var(--red);
+    font-size: 0.85rem; font-weight: 600; cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn-clear:hover { background: var(--red); color: #fff; }
+  .btn-copy {
+    padding: 12px 18px;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); color: var(--text2);
+    font-size: 0.85rem; font-weight: 600; cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn-copy:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* Obs field */
+  .orc-obs-wrap { padding: 0 24px 12px; flex-shrink: 0; }
+  .orc-obs {
+    width: 100%; background: var(--surface2); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); color: var(--text);
+    font-size: 0.85rem; padding: 9px 12px; resize: none;
+    outline: none; font-family: inherit; transition: border-color 0.2s;
+  }
+  .orc-obs:focus { border-color: var(--accent); }
+  .orc-obs::placeholder { color: var(--text3); }
+
+  /* WhatsApp phone field */
+  .orc-wa-wrap {
+    display: flex; align-items: center; gap: 8px; padding: 0 24px 12px; flex-shrink: 0;
+  }
+  .wa-prefix {
+    font-size: 0.82rem; color: var(--text3); white-space: nowrap;
+  }
+  .field-input.wa-input { flex: 1; }
 
   /* SCROLLBAR */
-  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar { width: 5px; }
   ::-webkit-scrollbar-track { background: transparent; }
   ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
-  ::-webkit-scrollbar-thumb:hover { background: var(--text3); }
+
+  /* TOAST */
+  .toast {
+    position: fixed; bottom: 24px; right: 24px;
+    background: var(--surface3); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 12px 18px;
+    font-size: 0.85rem; color: var(--text);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    opacity: 0; transform: translateY(8px);
+    transition: all 0.25s; pointer-events: none; z-index: 999;
+  }
+  .toast.show { opacity: 1; transform: none; }
+
+  /* quick-table */
+  .quick-table thead th:first-child { width: 35%; }
 </style>
 </head>
 <body>
 
+<!-- ── HEADER ── -->
 <header>
   <div class="logo">M</div>
   <div>
-    <h1>Move Gourmet — Tabela de Preços</h1>
-    <p>Consulta rápida por produto e tipo de cliente</p>
+    <div class="header-title">Move Gourmet</div>
+    <div class="header-sub">Tabela de Preços &amp; Orçamentos</div>
+  </div>
+  <div class="top-tabs">
+    <button class="top-tab active" onclick="showPage('precos',this)">📋 Tabela de Preços</button>
+    <button class="top-tab" onclick="showPage('orcamento',this)">🧾 Simular Pedido</button>
   </div>
 </header>
 
-<div class="main">
-  <!-- SIDEBAR -->
+<!-- ══════════════════════════════════════
+     PAGE 1 — TABELA DE PREÇOS
+══════════════════════════════════════ -->
+<div class="page active" id="page-precos">
   <nav class="sidebar">
     <div class="sidebar-title">Canal de Venda</div>
     <button class="client-btn active" data-client="todos" onclick="setClient('todos',this)">
@@ -331,38 +525,133 @@
       <span class="client-count" id="cnt-bistro">—</span>
     </button>
   </nav>
-
-  <!-- CONTENT -->
   <div class="content">
     <div class="search-wrap">
       <span class="search-icon">🔎</span>
       <input id="searchInput" type="text" placeholder="Digite o nome do produto..." oninput="render()">
     </div>
-
-    <!-- Clube discount tabs -->
     <div class="discount-tabs" id="discountTabs">
       <button class="disc-btn active" data-disc="all" onclick="setDisc('all',this)">Todos os descontos</button>
-      <button class="disc-btn" data-disc="10" onclick="setDisc('10',this)">
-        <span style="color:var(--green)">●</span> 10% off
-      </button>
-      <button class="disc-btn" data-disc="20" onclick="setDisc('20',this)">
-        <span style="color:#34d399">●</span> 20% off
-      </button>
-      <button class="disc-btn" data-disc="30" onclick="setDisc('30',this)">
-        <span style="color:#2dd4bf">●</span> 30% off
-      </button>
+      <button class="disc-btn" data-disc="10" onclick="setDisc('10',this)"><span style="color:var(--green)">●</span> 10% off</button>
+      <button class="disc-btn" data-disc="20" onclick="setDisc('20',this)"><span style="color:#34d399">●</span> 20% off</button>
+      <button class="disc-btn" data-disc="30" onclick="setDisc('30',this)"><span style="color:#2dd4bf">●</span> 30% off</button>
     </div>
-
     <div id="results"></div>
   </div>
 </div>
 
-<script>
-// ─── DATA ────────────────────────────────────────────────────────────────────
+<!-- ══════════════════════════════════════
+     PAGE 2 — SIMULAR PEDIDO
+══════════════════════════════════════ -->
+<div class="page" id="page-orcamento">
+  <div class="orcamento-layout">
 
+    <!-- LEFT — busca e adiciona -->
+    <div class="orc-left">
+      <div class="orc-panel-header">
+        <div class="orc-panel-title">Dados do Pedido</div>
+        <div class="orc-fields">
+          <div class="field-group">
+            <div class="field-label">Nome do Cliente</div>
+            <input class="field-input" id="orc-cliente" type="text" placeholder="Ex: Maria Silva" oninput="updateHeader()">
+          </div>
+          <div class="field-row">
+            <div class="field-group">
+              <div class="field-label">Canal de Venda</div>
+              <select class="field-select" id="orc-canal" onchange="renderProdList()">
+                <option value="avulsa">🛒 Venda Avulsa</option>
+                <option value="clube">⭐ Clube You Move</option>
+                <option value="lojas">🏪 Lojas</option>
+                <option value="foodservice">🍽️ Food Service</option>
+                <option value="buffet">🎉 Buffet</option>
+                <option value="bistro">☕ Bistrô</option>
+              </select>
+            </div>
+            <div class="field-group" id="disc-group" style="display:none">
+              <div class="field-label">Desconto Clube</div>
+              <select class="field-select" id="orc-desconto" onchange="renderProdList(); renderOrcamento()">
+                <option value="0">Sem desconto</option>
+                <option value="10">10% off</option>
+                <option value="20">20% off</option>
+                <option value="30">30% off</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="orc-search-wrap">
+        <span class="search-icon">🔎</span>
+        <input class="orc-prod-search" id="orc-search" type="text" placeholder="Buscar produto para adicionar..." oninput="renderProdList()">
+      </div>
+
+      <div class="orc-prod-list" id="orc-prod-list"></div>
+    </div>
+
+    <!-- RIGHT — orçamento gerado -->
+    <div class="orc-right">
+      <div class="orc-right-header">
+        <div>
+          <div class="orc-right-title" id="orc-header-title">Novo Orçamento</div>
+          <div class="orc-right-sub" id="orc-header-sub">Adicione produtos ao lado para compor o pedido</div>
+        </div>
+        <div id="orc-badge" style="display:none">
+          <span class="section-badge" id="orc-items-count">0 itens</span>
+        </div>
+      </div>
+
+      <div class="orc-items-wrap" id="orc-items-wrap">
+        <div class="orc-empty" id="orc-empty">
+          <div class="orc-empty-icon">🛒</div>
+          <p>Busque e adicione produtos ao orçamento</p>
+        </div>
+      </div>
+
+      <div class="orc-obs-wrap">
+        <textarea class="orc-obs" id="orc-obs" rows="2" placeholder="Observações para o cliente (opcional)..." oninput="updateFooter()"></textarea>
+      </div>
+
+      <div class="orc-wa-wrap">
+        <span class="wa-prefix">📱 WhatsApp:</span>
+        <input class="field-input wa-input" id="orc-whatsapp" type="tel" placeholder="(11) 99999-9999">
+      </div>
+
+      <div class="orc-footer">
+        <div class="orc-totals">
+          <div class="orc-total-item">
+            <div class="orc-total-label">Itens</div>
+            <div class="orc-total-value" id="ft-qtd">0</div>
+          </div>
+          <div class="orc-total-item">
+            <div class="orc-total-label">Subtotal</div>
+            <div class="orc-total-value" id="ft-sub">R$ 0,00</div>
+          </div>
+          <div class="orc-total-item">
+            <div class="orc-total-label">Total</div>
+            <div class="orc-total-value big" id="ft-total">R$ 0,00</div>
+          </div>
+        </div>
+        <div class="orc-actions">
+          <button class="btn-whatsapp" onclick="sendWhatsApp()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+            Enviar por WhatsApp
+          </button>
+          <button class="btn-copy" onclick="copyText()" title="Copiar orçamento">📋 Copiar</button>
+          <button class="btn-clear" onclick="clearOrcamento()">🗑️ Limpar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════════════════════
 const DATA = {
   avulsa: [
-    // Salgados
     {cat:'Salgados', nome:'Pão Parmesão Low Carb 570g', preco:75.90},
     {cat:'Salgados', nome:'Pão Move Frango 340g', preco:74.51},
     {cat:'Salgados', nome:'Pão Move Fumeiro 340g', preco:72.86},
@@ -383,24 +672,20 @@ const DATA = {
     {cat:'Salgados', nome:'Pastel de Bacalhau 65g (c/ 6 unidades)', preco:155.52},
     {cat:'Salgados', nome:'Mini Pão Move Fumeiro (c/ 6 unidades)', preco:79.20},
     {cat:'Salgados', nome:'Mini Pão Move Frango (c/ 6 unidades)', preco:79.20},
-    // Doces
     {cat:'Doces', nome:'Mini Torta de Chocolate 168g', preco:71.50},
     {cat:'Doces', nome:'Mini Bolo de Laranja 150g', preco:41.80},
     {cat:'Doces', nome:'Mini Torta de Doce de Leite 168g', preco:60.61},
     {cat:'Doces', nome:'Brownie 136g', preco:64.90},
     {cat:'Doces', nome:'Trufa 22g', preco:15.40},
-    // Kits
     {cat:'Kits Move Gourmet', nome:'Kit Experimentação', preco:314.60},
     {cat:'Kits Move Gourmet', nome:'Kit Primeira Mordida', preco:217.67},
     {cat:'Kits Move Gourmet', nome:'Kit Doce Vida', preco:197.07},
     {cat:'Kits Move Gourmet', nome:'Kit Sabores', preco:438.90},
-    // Cestas
     {cat:'Cestas Move Gourmet', nome:'Cesta Movimente', preco:306.90},
     {cat:'Cestas Move Gourmet', nome:'Cesta Organize', preco:236.50},
     {cat:'Cestas Move Gourmet', nome:'Cesta Viver Além de Existir', preco:297.44},
     {cat:'Cestas Move Gourmet', nome:'Cesta Experimente Viver', preco:539.00},
   ],
-
   clube: [
     {cat:'Salgados', nome:'Pão de Queijo Parmesão 570g', preco:75.90},
     {cat:'Salgados', nome:'Pão Move Frango 170g', preco:37.25},
@@ -422,7 +707,6 @@ const DATA = {
     {cat:'Salgados', nome:'Pastel de Bacalhau 65g', preco:25.92},
     {cat:'Salgados', nome:'Crostini de Parmesão 50g', preco:21.89},
     {cat:'Salgados', nome:'Pão Fermentação Natural', preco:40.00},
-    // Doces
     {cat:'Doces', nome:'Mini Torta de Chocolate 84g', preco:35.75},
     {cat:'Doces', nome:'Mini Bolo de Laranja 75g', preco:20.90},
     {cat:'Doces', nome:'Mini Torta de Doce de Leite 84g', preco:30.30},
@@ -430,18 +714,15 @@ const DATA = {
     {cat:'Doces', nome:'Bombom de Brownie', preco:31.90},
     {cat:'Doces', nome:'Bem Casado Red', preco:16.39},
     {cat:'Doces', nome:'Trufas 22g', preco:15.40},
-    // Kits
     {cat:'Kits Move Gourmet', nome:'Kit Experimentação', preco:314.60},
     {cat:'Kits Move Gourmet', nome:'Kit Primeira Mordida', preco:217.67},
     {cat:'Kits Move Gourmet', nome:'Kit Doce Vida', preco:197.07},
     {cat:'Kits Move Gourmet', nome:'Kit Sabores', preco:438.90},
-    // Cestas
     {cat:'Cestas Move Gourmet', nome:'Cesta Movimente', preco:306.90},
     {cat:'Cestas Move Gourmet', nome:'Cesta Organize', preco:236.50},
     {cat:'Cestas Move Gourmet', nome:'Cesta Viver Além de Existir', preco:297.44},
     {cat:'Cestas Move Gourmet', nome:'Cesta Experimente Viver', preco:539.00},
   ],
-
   lojas: [
     {cat:'Caixas', nome:'Pão Parmesão Low Carb 570g', preco:43.99},
     {cat:'Caixas', nome:'Pão de Queijo Tipo Grana 320g', preco:34.71},
@@ -457,7 +738,6 @@ const DATA = {
     {cat:'Caixas', nome:'Mini Bolo de Laranja 150g', preco:28.45},
     {cat:'Caixas', nome:'Brownie 136g', preco:38.77},
   ],
-
   foodservice: [
     {cat:'Salgados', nome:'Pão Parmesão Low Carb 570g', preco:40.70, qty:1},
     {cat:'Salgados', nome:'Pão de Queijo Tipo Grana 320g', preco:27.92, qty:16},
@@ -481,7 +761,6 @@ const DATA = {
     {cat:'Salgados', nome:'Pastel de Frango 125g', preco:14.30, qty:1},
     {cat:'Salgados', nome:'Pastel de Bacalhau 125g', preco:16.50, qty:1},
     {cat:'Salgados', nome:'Pastel de Bacalhau 65g', preco:15.55, qty:1},
-    // Doces
     {cat:'Doces', nome:'Bem Casado Red', preco:13.20, qty:1},
     {cat:'Doces', nome:'Trufa', preco:8.69, qty:1},
     {cat:'Doces', nome:'Mini Bolo de Chocolate 84g', preco:16.14, qty:1},
@@ -496,7 +775,6 @@ const DATA = {
     {cat:'Doces', nome:'Torta Chocolate com Brigadeiro 20cm', preco:240.00, qty:1},
     {cat:'Doces', nome:'Torta Baunilha com Doce de Leite 20cm', preco:240.00, qty:1},
   ],
-
   buffet: [
     {cat:'Salgados', nome:'Coxinha de Fumeiro 85g', preco:10.00},
     {cat:'Salgados', nome:'Coxinha de Costela 85g', preco:15.00},
@@ -528,7 +806,6 @@ const DATA = {
     {cat:'Salgados', nome:'Tartar de Salmão 650g', preco:208.53},
     {cat:'Salgados', nome:'Tartar de Atum 650g', preco:230.00},
     {cat:'Salgados', nome:'Pão Fermentação Natural', preco:30.00},
-    // Doces
     {cat:'Doces', nome:'Torta de Chocolate com Brigadeiro 15cm', preco:290.00},
     {cat:'Doces', nome:'Torta de Chocolate com Brigadeiro 20cm', preco:350.00},
     {cat:'Doces', nome:'Torta de Nozes 15cm', preco:270.00},
@@ -564,7 +841,6 @@ const DATA = {
     {cat:'Doces', nome:'Salada de Frutas Bowl', preco:12.50},
     {cat:'Doces', nome:'Frutas Cortadas Bowl', preco:8.00},
     {cat:'Doces', nome:'Frutas Cortadas 300ml', preco:16.00},
-    // Bebidas
     {cat:'Bebidas', nome:'Suco Detox', preco:39.00},
     {cat:'Bebidas', nome:'Suco de Frutas Vermelhas', preco:59.00},
     {cat:'Bebidas', nome:'Suco de Morango', preco:30.00},
@@ -574,9 +850,7 @@ const DATA = {
     {cat:'Bebidas', nome:'Café Orgânico 2L', preco:120.00},
     {cat:'Bebidas', nome:'Kombucha 300ml', preco:17.98},
   ],
-
   bistro: [
-    // Porcionados
     {cat:'Porcionados', nome:'Adoçante Snew Sachê - 1 Caixa (40 uni)', preco:32.67},
     {cat:'Porcionados', nome:'Café Orgânico Moído Latitude 13 250g', preco:40.00},
     {cat:'Porcionados', nome:'Calda de Chocolate 40g', preco:2.36},
@@ -599,7 +873,6 @@ const DATA = {
     {cat:'Porcionados', nome:'Calda de Laranja', preco:50.00},
     {cat:'Porcionados', nome:'Cocada Bolo Aipim', preco:202.00},
     {cat:'Porcionados', nome:'Recheio Costela', preco:160.00},
-    // Salgados
     {cat:'Salgados', nome:'Pão Move Frango Orgânico 170g', preco:21.92},
     {cat:'Salgados', nome:'Pão Move Fumeiro 170g', preco:21.44},
     {cat:'Salgados', nome:'Quiche de Fumeiro com Banana da Terra 120g', preco:18.43},
@@ -613,7 +886,6 @@ const DATA = {
     {cat:'Salgados', nome:'Pão de Fermentação Natural', preco:20.00},
     {cat:'Salgados', nome:'Pão Parmesão', preco:43.99},
     {cat:'Salgados', nome:'Sanduíche de Frango', preco:17.50},
-    // Doces
     {cat:'Doces', nome:'Bombom de Brownie Coberto com Chocolate 70g', preco:14.50},
     {cat:'Doces', nome:'Bombom Branco com Frutas Vermelhas 22g', preco:9.00},
     {cat:'Doces', nome:'Bombom Choc. com Pistache', preco:9.00},
@@ -621,7 +893,6 @@ const DATA = {
     {cat:'Doces', nome:'Bombom Chocolate com Brigadeiro 22g', preco:7.50},
     {cat:'Doces', nome:'Bem Casado Red 65g', preco:10.68},
     {cat:'Doces', nome:'Beijinho 20g', preco:2.50},
-    // Tortas
     {cat:'Tortas e Bolos', nome:'Torta de Chocolate com Brigadeiro', preco:168.00},
     {cat:'Tortas e Bolos', nome:'Torta de Chocolate com Doce de Leite', preco:156.00},
     {cat:'Tortas e Bolos', nome:'Torta de Baunilha com Doce de Leite e Frutas Vermelhas', preco:282.00},
@@ -629,7 +900,6 @@ const DATA = {
     {cat:'Tortas e Bolos', nome:'Bolo de Aipim com Cocada', preco:99.00},
     {cat:'Tortas e Bolos', nome:'Torta de Frango Orgânico', preco:175.50},
     {cat:'Tortas e Bolos', nome:'Torta de Costela Bovina', preco:141.75},
-    // Bebidas
     {cat:'Bebidas', nome:'Suco Detox - Litro', preco:31.66},
     {cat:'Bebidas', nome:'Suco Morango - Litro', preco:30.00},
     {cat:'Bebidas', nome:'Suco de Maracujá com Abacaxi - Litro', preco:31.66},
@@ -639,7 +909,6 @@ const DATA = {
     {cat:'Bebidas', nome:'Kombucha de Pitaya com Maracujá - Lata 296ml', preco:9.05},
     {cat:'Bebidas', nome:'Kombucha Abacaxi com Hortelã - Lata 296ml', preco:9.05},
     {cat:'Bebidas', nome:'Kombucha Tangerina com Hibisco - Lata 296ml', preco:9.05},
-    // Refeição
     {cat:'Refeições', nome:'Lasanha 4 Queijos', preco:39.50},
     {cat:'Refeições', nome:'Lasanha de Costela', preco:39.50},
     {cat:'Refeições', nome:'Nhoque 166g', preco:17.25},
@@ -648,42 +917,63 @@ const DATA = {
 };
 
 const CLIENT_META = {
-  todos:       {label:'Busca Geral',      icon:'🔍'},
-  avulsa:      {label:'Venda Avulsa',     icon:'🛒'},
-  clube:       {label:'Clube You Move',   icon:'⭐'},
-  lojas:       {label:'Lojas',            icon:'🏪'},
-  foodservice: {label:'Food Service',     icon:'🍽️'},
-  buffet:      {label:'Buffet',           icon:'🎉'},
-  bistro:      {label:'Bistrô',           icon:'☕'},
+  todos:       {label:'Busca Geral',     icon:'🔍'},
+  avulsa:      {label:'Venda Avulsa',    icon:'🛒'},
+  clube:       {label:'Clube You Move',  icon:'⭐'},
+  lojas:       {label:'Lojas',           icon:'🏪'},
+  foodservice: {label:'Food Service',    icon:'🍽️'},
+  buffet:      {label:'Buffet',          icon:'🎉'},
+  bistro:      {label:'Bistrô',          icon:'☕'},
 };
 
-// ─── STATE ───────────────────────────────────────────────────────────────────
-
+// ═══════════════════════════════════════════════════════
+// STATE — TABELA
+// ═══════════════════════════════════════════════════════
 let currentClient = 'todos';
 let currentDisc   = 'all';
 
-function fmt(v) {
-  return 'R$ ' + v.toFixed(2).replace('.', ',');
-}
+// ═══════════════════════════════════════════════════════
+// STATE — ORÇAMENTO
+// [{nome, preco_unit, qty, cat}]
+// ═══════════════════════════════════════════════════════
+let orcItems = [];
 
-function disc(v, pct) {
-  return v * (1 - pct / 100);
-}
-
+// ═══════════════════════════════════════════════════════
+// UTILS
+// ═══════════════════════════════════════════════════════
+function fmt(v) { return 'R$ ' + v.toFixed(2).replace('.', ','); }
+function fmtNum(v) { return v.toFixed(2).replace('.', ','); }
+function disc(v, pct) { return v * (1 - pct / 100); }
 function highlight(text, q) {
   if (!q) return text;
   const rx = new RegExp(`(${q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
   return text.replace(rx, '<span class="highlight">$1</span>');
 }
-
 function filterItems(items, q) {
   if (!q) return items;
   const lq = q.toLowerCase();
   return items.filter(i => i.nome.toLowerCase().includes(lq) || i.cat.toLowerCase().includes(lq));
 }
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
 
-// ─── SETTERS ─────────────────────────────────────────────────────────────────
+// ═══════════════════════════════════════════════════════
+// PAGE SWITCHING
+// ═══════════════════════════════════════════════════════
+function showPage(id, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.top-tab').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  el.classList.add('active');
+  if (id === 'orcamento') { renderProdList(); renderOrcamento(); }
+}
 
+// ═══════════════════════════════════════════════════════
+// TABELA DE PREÇOS
+// ═══════════════════════════════════════════════════════
 function setClient(c, el) {
   currentClient = c;
   document.querySelectorAll('.client-btn').forEach(b => b.classList.remove('active'));
@@ -693,36 +983,29 @@ function setClient(c, el) {
   else tabs.classList.remove('visible');
   render();
 }
-
 function setDisc(d, el) {
   currentDisc = d;
   document.querySelectorAll('.disc-btn').forEach(b => b.classList.remove('active'));
   el.classList.add('active');
   render();
 }
-
-// ─── RENDER HELPERS ──────────────────────────────────────────────────────────
-
 function buildRows(items, q, showQty) {
-  let html = '';
-  let lastCat = null;
+  let html = ''; let lastCat = null;
   items.forEach(item => {
     if (item.cat !== lastCat) {
-      html += `<tr class="cat-row"><td colspan="${showQty ? 3 : 2}">${item.cat}</td></tr>`;
+      html += `<tr class="cat-row"><td colspan="${showQty?3:2}">${item.cat}</td></tr>`;
       lastCat = item.cat;
     }
     html += `<tr>
       <td class="product-name">${highlight(item.nome, q)}</td>
       <td class="price">${fmt(item.preco)}</td>
-      ${showQty ? `<td class="qty">${item.qty ?? 1}</td>` : ''}
+      ${showQty ? `<td class="qty">${item.qty??1}</td>` : ''}
     </tr>`;
   });
   return html;
 }
-
 function buildDiscRows(items, q, pct) {
-  let html = '';
-  let lastCat = null;
+  let html = ''; let lastCat = null;
   items.forEach(item => {
     if (item.cat !== lastCat) {
       html += `<tr class="cat-row"><td colspan="2">${item.cat}</td></tr>`;
@@ -735,216 +1018,254 @@ function buildDiscRows(items, q, pct) {
   });
   return html;
 }
-
-// ─── MAIN RENDER ─────────────────────────────────────────────────────────────
-
 function render() {
   const q = document.getElementById('searchInput').value.trim();
   const container = document.getElementById('results');
-
-  // Update counts
   Object.keys(DATA).forEach(k => {
     const el = document.getElementById('cnt-' + k);
     if (el) el.textContent = filterItems(DATA[k], q).length;
   });
-  // todos count
-  const totalCnt = document.getElementById('cnt-todos');
-  if (totalCnt) {
-    const all = Object.values(DATA).flatMap(arr => arr);
-    totalCnt.textContent = filterItems(all, q).length;
-  }
+  const tcnt = document.getElementById('cnt-todos');
+  if (tcnt) tcnt.textContent = filterItems(Object.values(DATA).flat(), q).length;
 
-  // ── BUSCA GERAL ──
   if (currentClient === 'todos') {
-    if (!q) {
-      container.innerHTML = `<div class="empty">
-        <div class="empty-icon">🔎</div>
-        <h3>Digite um produto para buscar</h3>
-        <p>A busca geral mostra o preço em todos os canais de venda</p>
-      </div>`;
-      return;
-    }
-
-    // Collect matches across all clients
-    const clientKeys = ['avulsa','clube','lojas','foodservice','buffet','bistro'];
-    const productMap = {}; // nome -> {clients: {key: preco}}
-
-    clientKeys.forEach(k => {
-      filterItems(DATA[k], q).forEach(item => {
-        const key = item.nome.toLowerCase();
-        if (!productMap[key]) productMap[key] = {nome: item.nome, clients: {}};
-        productMap[key].clients[k] = item.preco;
-      });
-    });
-
-    const entries = Object.values(productMap);
-    if (!entries.length) {
-      container.innerHTML = `<div class="empty">
-        <div class="empty-icon">😕</div>
-        <h3>Nenhum produto encontrado</h3>
-        <p>Tente outro termo de busca</p>
-      </div>`;
-      return;
-    }
-
-    let rows = '';
-    entries.forEach(e => {
-      rows += `<tr>
-        <td class="product-name">${highlight(e.nome, q)}</td>
-        ${['avulsa','clube','lojas','foodservice','buffet','bistro'].map(k =>
-          e.clients[k] != null
-            ? `<td class="price">${fmt(e.clients[k])}</td>`
-            : `<td style="text-align:right;color:var(--text3)">—</td>`
-        ).join('')}
-      </tr>`;
-    });
-
-    container.innerHTML = `
-      <div class="section-head">
-        <div class="section-title">Resultado da busca <span class="section-badge">${entries.length} produto(s)</span></div>
-        <div class="result-count">Busca: "${q}"</div>
-      </div>
-      <div class="table-wrap">
-        <table class="quick-table">
-          <thead>
-            <tr>
-              <th>Produto</th>
-              <th class="right">Avulsa</th>
-              <th class="right">Clube</th>
-              <th class="right">Lojas</th>
-              <th class="right">Food Svc.</th>
-              <th class="right">Buffet</th>
-              <th class="right">Bistrô</th>
-            </tr>
-          </thead>
-          <tbody>${rows}</tbody>
-        </table>
-      </div>`;
+    if (!q) { container.innerHTML = `<div class="empty"><div class="empty-icon">🔎</div><h3>Digite um produto para buscar</h3><p>Mostra o preço em todos os canais</p></div>`; return; }
+    const keys = ['avulsa','clube','lojas','foodservice','buffet','bistro'];
+    const map = {};
+    keys.forEach(k => filterItems(DATA[k], q).forEach(item => {
+      const key = item.nome.toLowerCase();
+      if (!map[key]) map[key] = {nome: item.nome, clients: {}};
+      map[key].clients[k] = item.preco;
+    }));
+    const entries = Object.values(map);
+    if (!entries.length) { container.innerHTML = emptyHtml(q); return; }
+    const rows = entries.map(e => `<tr>
+      <td class="product-name">${highlight(e.nome, q)}</td>
+      ${keys.map(k => e.clients[k]!=null ? `<td class="price">${fmt(e.clients[k])}</td>` : `<td style="text-align:right;color:var(--text3)">—</td>`).join('')}
+    </tr>`).join('');
+    container.innerHTML = `<div class="section-head"><div class="section-title">Resultado <span class="section-badge">${entries.length} produto(s)</span></div><div class="result-count">"${q}"</div></div>
+    <div class="table-wrap"><table class="quick-table"><thead><tr><th>Produto</th><th class="right">Avulsa</th><th class="right">Clube</th><th class="right">Lojas</th><th class="right">Food Svc.</th><th class="right">Buffet</th><th class="right">Bistrô</th></tr></thead><tbody>${rows}</tbody></table></div>`;
     return;
   }
-
-  // ── CLUBE YOU MOVE ──
   if (currentClient === 'clube') {
     const items = filterItems(DATA.clube, q);
-    if (!items.length) {
-      container.innerHTML = emptyHtml(q);
-      return;
-    }
-
-    // Single discount view
+    if (!items.length) { container.innerHTML = emptyHtml(q); return; }
     if (currentDisc !== 'all') {
-      const pct = parseInt(currentDisc);
-      const colorClass = `disc-${pct}`;
-      let rows = '';
-      let lastCat = null;
+      const pct = parseInt(currentDisc); const cc = `disc-${pct}`;
+      let rows = ''; let lc = null;
       items.forEach(item => {
-        if (item.cat !== lastCat) {
-          rows += `<tr class="cat-row"><td colspan="3">${item.cat}</td></tr>`;
-          lastCat = item.cat;
-        }
-        rows += `<tr>
-          <td class="product-name">${highlight(item.nome, q)}</td>
-          <td class="price">${fmt(item.preco)}</td>
-          <td class="price-disc ${colorClass}">${fmt(disc(item.preco, pct))}</td>
-        </tr>`;
+        if (item.cat !== lc) { rows += `<tr class="cat-row"><td colspan="3">${item.cat}</td></tr>`; lc = item.cat; }
+        rows += `<tr><td class="product-name">${highlight(item.nome,q)}</td><td class="price">${fmt(item.preco)}</td><td class="price-disc ${cc}">${fmt(disc(item.preco,pct))}</td></tr>`;
       });
-
-      container.innerHTML = `
-        <div class="section-head">
-          <div class="section-title">⭐ Clube You Move <span class="section-badge">${pct}% de desconto</span></div>
-          <div class="result-count">${items.length} produto(s)</div>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Produto</th>
-                <th class="right">Preço Tabela</th>
-                <th class="right">Com ${pct}% off</th>
-              </tr>
-            </thead>
-            <tbody>${rows}</tbody>
-          </table>
-        </div>`;
+      container.innerHTML = `<div class="section-head"><div class="section-title">⭐ Clube You Move <span class="section-badge">${pct}% de desconto</span></div><div class="result-count">${items.length} produto(s)</div></div>
+      <div class="table-wrap"><table><thead><tr><th>Produto</th><th class="right">Tabela</th><th class="right">Com ${pct}% off</th></tr></thead><tbody>${rows}</tbody></table></div>`;
       return;
     }
-
-    // All 3 discount tables side-by-side
-    const discounts = [
-      {pct:10, cls:'card-10', dotCls:'dot-10', bgCls:'bg-10', label:'10% de desconto'},
-      {pct:20, cls:'card-20', dotCls:'dot-20', bgCls:'bg-20', label:'20% de desconto'},
-      {pct:30, cls:'card-30', dotCls:'dot-30', bgCls:'bg-30', label:'30% de desconto'},
-    ];
-
-    const cards = discounts.map(d => `
-      <div class="disc-card ${d.cls}">
-        <div class="disc-card-header">
-          <div class="disc-label">
-            <span class="dot ${d.dotCls}"></span>
-            ${d.label}
-          </div>
-          <span class="disc-pct ${d.bgCls}">−${d.pct}%</span>
-        </div>
-        <table>
-          <thead>
-            <tr>
-              <th>Produto</th>
-              <th class="right">Preço</th>
-            </tr>
-          </thead>
-          <tbody>${buildDiscRows(items, q, d.pct)}</tbody>
-        </table>
-      </div>`).join('');
-
-    container.innerHTML = `
-      <div class="section-head">
-        <div class="section-title">⭐ Clube You Move <span class="section-badge">${items.length} produto(s)</span></div>
-        <div class="result-count">Tabelas de desconto</div>
-      </div>
-      <div class="grid-3">${cards}</div>`;
+    const discounts = [{pct:10,cls:'card-10',dotCls:'dot-10',bgCls:'bg-10',label:'10% de desconto'},{pct:20,cls:'card-20',dotCls:'dot-20',bgCls:'bg-20',label:'20% de desconto'},{pct:30,cls:'card-30',dotCls:'dot-30',bgCls:'bg-30',label:'30% de desconto'}];
+    const cards = discounts.map(d => `<div class="disc-card ${d.cls}"><div class="disc-card-header"><div class="disc-label"><span class="dot ${d.dotCls}"></span>${d.label}</div><span class="disc-pct ${d.bgCls}">−${d.pct}%</span></div><table><thead><tr><th>Produto</th><th class="right">Preço</th></tr></thead><tbody>${buildDiscRows(items,q,d.pct)}</tbody></table></div>`).join('');
+    container.innerHTML = `<div class="section-head"><div class="section-title">⭐ Clube You Move <span class="section-badge">${items.length} produto(s)</span></div><div class="result-count">Tabelas de desconto</div></div><div class="grid-3">${cards}</div>`;
     return;
   }
-
-  // ── DEMAIS CANAIS ──
   const items = filterItems(DATA[currentClient], q);
-  const meta  = CLIENT_META[currentClient];
+  const meta = CLIENT_META[currentClient];
   const showQty = currentClient === 'foodservice';
+  if (!items.length) { container.innerHTML = emptyHtml(q); return; }
+  container.innerHTML = `<div class="section-head"><div class="section-title">${meta.icon} ${meta.label} <span class="section-badge">${items.length} produto(s)</span></div>${q?`<div class="result-count">"${q}"</div>`:''}</div>
+  <div class="table-wrap"><table><thead><tr><th>Produto</th><th class="right">Preço</th>${showQty?'<th class="right">Qtd. mín.</th>':''}</tr></thead><tbody>${buildRows(items,q,showQty)}</tbody></table></div>`;
+}
+function emptyHtml(q) {
+  return `<div class="empty"><div class="empty-icon">😕</div><h3>Nenhum produto encontrado</h3><p>${q?`Sem resultados para "${q}"`:'Sem produtos'}</p></div>`;
+}
+
+// ═══════════════════════════════════════════════════════
+// ORÇAMENTO — PRODUTO LIST (esquerda)
+// ═══════════════════════════════════════════════════════
+function getOrcCanal() { return document.getElementById('orc-canal').value; }
+function getOrcDescPct() {
+  const canal = getOrcCanal();
+  if (canal !== 'clube') return 0;
+  return parseInt(document.getElementById('orc-desconto').value) || 0;
+}
+
+function renderProdList() {
+  const canal = getOrcCanal();
+  const discGroup = document.getElementById('disc-group');
+  discGroup.style.display = canal === 'clube' ? 'flex' : 'none';
+
+  const q = document.getElementById('orc-search').value.trim();
+  const pct = getOrcDescPct();
+  const items = filterItems(DATA[canal] || [], q);
+  const container = document.getElementById('orc-prod-list');
 
   if (!items.length) {
-    container.innerHTML = emptyHtml(q);
+    container.innerHTML = `<div style="padding:30px 20px;text-align:center;color:var(--text3);font-size:0.85rem">Nenhum produto encontrado</div>`;
     return;
   }
 
-  container.innerHTML = `
-    <div class="section-head">
-      <div class="section-title">${meta.icon} ${meta.label} <span class="section-badge">${items.length} produto(s)</span></div>
-      ${q ? `<div class="result-count">Busca: "${q}"</div>` : ''}
-    </div>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Produto</th>
-            <th class="right">Preço</th>
-            ${showQty ? '<th class="right">Qtd. min.</th>' : ''}
-          </tr>
-        </thead>
-        <tbody>${buildRows(items, q, showQty)}</tbody>
-      </table>
+  let html = '';
+  items.forEach((item, i) => {
+    const preco = disc(item.preco, pct);
+    html += `<div class="prod-item">
+      <div class="prod-item-info">
+        <div class="prod-item-name" title="${item.nome}">${item.nome}</div>
+        <div class="prod-item-cat">${item.cat}${pct>0?` · <span style="color:var(--green)">−${pct}%</span>`:''}</div>
+      </div>
+      <div class="prod-item-price">${fmt(preco)}</div>
+      <button class="btn-add" onclick="addItem(${i},'${canal}',${pct})" title="Adicionar ao orçamento">+</button>
     </div>`;
+  });
+  container.innerHTML = html;
 }
 
-function emptyHtml(q) {
-  return `<div class="empty">
-    <div class="empty-icon">😕</div>
-    <h3>Nenhum produto encontrado</h3>
-    <p>${q ? `Sem resultados para "${q}"` : 'Sem produtos cadastrados'}</p>
-  </div>`;
+function addItem(idx, canal, pct) {
+  const q = document.getElementById('orc-search').value.trim();
+  const items = filterItems(DATA[canal] || [], q);
+  const item = items[idx];
+  if (!item) return;
+  const preco_unit = disc(item.preco, pct);
+  const existing = orcItems.find(o => o.nome === item.nome && Math.abs(o.preco_unit - preco_unit) < 0.01);
+  if (existing) {
+    existing.qty += 1;
+  } else {
+    orcItems.push({ nome: item.nome, cat: item.cat, preco_unit, qty: 1 });
+  }
+  renderOrcamento();
+  showToast(`✓ ${item.nome.substring(0,30)}... adicionado`);
 }
 
-// ─── INIT ─────────────────────────────────────────────────────────────────────
+// ═══════════════════════════════════════════════════════
+// ORÇAMENTO — RENDER DIREITA
+// ═══════════════════════════════════════════════════════
+function updateHeader() {
+  const cliente = document.getElementById('orc-cliente').value.trim();
+  document.getElementById('orc-header-title').textContent = cliente ? `Orçamento — ${cliente}` : 'Novo Orçamento';
+}
 
+function renderOrcamento() {
+  updateHeader();
+  const wrap = document.getElementById('orc-items-wrap');
+  const empty = document.getElementById('orc-empty');
+  const badge = document.getElementById('orc-badge');
+  const cnt = document.getElementById('orc-items-count');
+
+  if (!orcItems.length) {
+    wrap.innerHTML = `<div class="orc-empty"><div class="orc-empty-icon">🛒</div><p>Busque e adicione produtos ao orçamento</p></div>`;
+    badge.style.display = 'none';
+    updateFooter(); return;
+  }
+
+  badge.style.display = 'block';
+  cnt.textContent = `${orcItems.length} ite${orcItems.length===1?'m':'ns'}`;
+
+  let html = '';
+  orcItems.forEach((item, i) => {
+    const sub = item.preco_unit * item.qty;
+    html += `<div class="orc-item">
+      <div class="orc-item-idx">${i+1}</div>
+      <div class="orc-item-info">
+        <div class="orc-item-name">${item.nome}</div>
+        <div class="orc-item-unit">${fmt(item.preco_unit)} / un · ${item.cat}</div>
+      </div>
+      <div class="orc-item-qty-ctrl">
+        <button class="qty-btn" onclick="changeQty(${i},-1)">−</button>
+        <input class="orc-item-qty" type="number" min="1" value="${item.qty}" onchange="setQty(${i},this.value)">
+        <button class="qty-btn" onclick="changeQty(${i},1)">+</button>
+      </div>
+      <div class="orc-item-subtotal">${fmt(sub)}</div>
+      <button class="orc-item-del" onclick="removeItem(${i})" title="Remover">✕</button>
+    </div>`;
+  });
+  wrap.innerHTML = html;
+  updateFooter();
+}
+
+function changeQty(i, delta) {
+  orcItems[i].qty = Math.max(1, orcItems[i].qty + delta);
+  renderOrcamento();
+}
+function setQty(i, val) {
+  const n = parseInt(val);
+  if (n > 0) orcItems[i].qty = n;
+  renderOrcamento();
+}
+function removeItem(i) {
+  orcItems.splice(i, 1);
+  renderOrcamento();
+}
+function clearOrcamento() {
+  if (!orcItems.length) return;
+  orcItems = [];
+  renderOrcamento();
+  showToast('Orçamento limpo');
+}
+
+function updateFooter() {
+  const total = orcItems.reduce((s, o) => s + o.preco_unit * o.qty, 0);
+  const qtdTotal = orcItems.reduce((s, o) => s + o.qty, 0);
+  document.getElementById('ft-qtd').textContent = qtdTotal;
+  document.getElementById('ft-sub').textContent = fmt(total);
+  document.getElementById('ft-total').textContent = fmt(total);
+}
+
+// ═══════════════════════════════════════════════════════
+// WHATSAPP
+// ═══════════════════════════════════════════════════════
+function buildOrcText() {
+  const cliente = document.getElementById('orc-cliente').value.trim() || 'Cliente';
+  const canal = getOrcCanal();
+  const canalLabel = CLIENT_META[canal]?.label || canal;
+  const pct = getOrcDescPct();
+  const obs = document.getElementById('orc-obs').value.trim();
+  const data = new Date().toLocaleDateString('pt-BR');
+
+  let txt = `🥐 *Move Gourmet — Orçamento*\n`;
+  txt += `📅 ${data}\n`;
+  txt += `👤 Cliente: *${cliente}*\n`;
+  txt += `🏷️ Canal: ${canalLabel}`;
+  if (pct > 0) txt += ` · Desconto ${pct}%`;
+  txt += `\n\n`;
+  txt += `━━━━━━━━━━━━━━━━━━━━\n`;
+
+  orcItems.forEach((item, i) => {
+    const sub = item.preco_unit * item.qty;
+    txt += `${i+1}. ${item.nome}\n`;
+    txt += `   ${item.qty}x ${fmt(item.preco_unit)} = *${fmt(sub)}*\n`;
+  });
+
+  const total = orcItems.reduce((s, o) => s + o.preco_unit * o.qty, 0);
+  txt += `━━━━━━━━━━━━━━━━━━━━\n`;
+  txt += `💰 *TOTAL: ${fmt(total)}*\n`;
+
+  if (obs) txt += `\n📝 Obs: ${obs}\n`;
+  txt += `\n_Move Gourmet — Sua saúde em cada mordida_ 🌿`;
+  return txt;
+}
+
+function sendWhatsApp() {
+  if (!orcItems.length) { showToast('⚠️ Adicione pelo menos 1 produto'); return; }
+  let phone = document.getElementById('orc-whatsapp').value.replace(/\D/g,'');
+  if (phone && phone.length >= 10 && !phone.startsWith('55')) phone = '55' + phone;
+  const msg = encodeURIComponent(buildOrcText());
+  const url = phone ? `https://wa.me/${phone}?text=${msg}` : `https://wa.me/?text=${msg}`;
+  window.open(url, '_blank');
+}
+
+function copyText() {
+  if (!orcItems.length) { showToast('⚠️ Orçamento vazio'); return; }
+  const txt = buildOrcText();
+  navigator.clipboard.writeText(txt).then(() => showToast('✓ Orçamento copiado!')).catch(() => {
+    const ta = document.createElement('textarea');
+    ta.value = txt; document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); document.body.removeChild(ta);
+    showToast('✓ Orçamento copiado!');
+  });
+}
+
+// ═══════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════
 render();
+renderProdList();
 </script>
 </body>
 </html>
